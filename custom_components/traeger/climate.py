@@ -8,11 +8,6 @@ from homeassistant.components.climate.const import (
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 
-from custom_components.traeger.notify_helper import (
-    notifyclearliveupdate,
-    notifyliveupdate_text,
-)
-
 from .const import (
     DOMAIN,
     GRILL_MIN_TEMP_C,
@@ -21,6 +16,10 @@ from .const import (
     PROBE_PRESET_MODES,
 )
 from .entity import TraegerBaseEntity, TraegerGrillMonitor
+from .notify_helper import (
+    notifyclearliveupdate,
+    notifyliveupdate_text,
+)
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
