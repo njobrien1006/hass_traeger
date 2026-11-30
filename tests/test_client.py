@@ -613,7 +613,6 @@ async def test_connect_regen(
 async def test_ha_shutdown(
     hass: HomeAssistant,
     mock_config_entry: MockConfigEntry,
-    snapshot: SnapshotAssertion,
     http: aiointercept,
     caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -635,4 +634,4 @@ async def test_ha_shutdown(
         for record in caplog.records
     )
 
-    assert traeger_client.loop_task == None
+    assert traeger_client.loop_task is None
