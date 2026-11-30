@@ -1,5 +1,6 @@
 """Fixtures for testing."""
 
+import copy
 import json
 import logging
 
@@ -89,7 +90,11 @@ async def http():
                 url,
                 json.dumps(kwargs["json"], indent=4),
             )
-            return CallbackResult(status=200, payload=api_token["resp"])
+            resp = copy.deepcopy(api_token["resp"])
+            if str(url).rsplit("/", 1)[-1] == "refresh":
+                assert "refreshToken" in kwargs["json"]
+                resp.pop("refreshToken", None)
+            return CallbackResult(status=200, payload=resp)
         mock.post(api_token["url"], callback=ha_token_callback, repeat=True)
         mock.post(f"{api_token["url"]}/refresh", callback=ha_token_callback, repeat=True)
 

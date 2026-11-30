@@ -2,12 +2,18 @@
 
 import asyncio
 import copy
+import json
 import logging
 import time
 
 import pytest
 from aiointercept import CallbackResult, aiointercept
-from homeassistant.const import ATTR_ENTITY_ID, SERVICE_TURN_OFF, SERVICE_TURN_ON
+from homeassistant.const import (
+    ATTR_ENTITY_ID,
+    EVENT_HOMEASSISTANT_STOP,
+    SERVICE_TURN_OFF,
+    SERVICE_TURN_ON,
+)
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant.common import MockConfigEntry
 from syrupy.assertion import SnapshotAssertion
@@ -96,6 +102,83 @@ async def test_handle_user_bad(
     assert response == {"error": "badtoken"}
 
 
+async def test_handle_user_tokenrefresh(
+    traeger_client: TraegerTestClient, http: aiointercept
+) -> None:
+    """test getting user data via refresh token"""
+
+    def ha_token_callback(url, **kwargs):
+        """Setup API Callbacks"""
+        _LOGGER.info(
+            "Was at token callbacks\n%s\n%s",
+            url,
+            json.dumps(kwargs["json"], indent=4),
+        )
+        resp = copy.deepcopy(api_token["resp"])
+        if str(url).rsplit("/", 1)[-1] == "refresh":
+            assert "refreshToken" in kwargs["json"]
+            resp.pop("refreshToken", None)
+        return CallbackResult(status=200, payload=resp)
+
+    http.clear()
+    http.post(api_token["url"], callback=ha_token_callback, repeat=True)
+    http.post(f"{api_token['url']}/refresh", callback=ha_token_callback, repeat=True)
+    http.get(api_user_self["url"], payload=api_user_self["resp"], repeat=True)
+    traeger_client.api["username"] = "JohnyTraeger@traeger.com"
+    traeger_client.api["password"] = "abc123"
+    response = await traeger_client.get_user_data()
+    _LOGGER.warning("get user data resp: %s\n%s", response, traeger_client.api)
+
+    traeger_client.api["api_expires"] = time.time() + 30
+
+    response = await traeger_client.get_user_data()
+    _LOGGER.warning("get user data resp: %s\n%s", response, traeger_client.api)
+    assert response.get("username", None) not in [None, ""]
+    assert response.get("things", None) not in [None, ""]
+
+
+async def test_handle_user_tokenrefresh_fail(
+    traeger_client: TraegerTestClient,
+    http: aiointercept,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """test getting user data via refresh token (fail) and retry (user/pass)"""
+
+    def ha_token_callback(url, **kwargs):
+        """Setup API Callbacks"""
+        _LOGGER.info(
+            "Was at token callbacks\n%s\n%s",
+            url,
+            json.dumps(kwargs["json"], indent=4),
+        )
+        resp = copy.deepcopy(api_token["resp"])
+        if str(url).rsplit("/", 1)[-1] == "refresh":
+            assert "refreshToken" in kwargs["json"]
+            resp.pop("refreshToken", None)
+            #Removing idToken causes an error
+            resp.pop("idToken", None)
+        return CallbackResult(status=200, payload=resp)
+
+    http.clear()
+    http.post(api_token["url"], callback=ha_token_callback, repeat=True)
+    http.post(f"{api_token['url']}/refresh", callback=ha_token_callback, repeat=True)
+    http.get(api_user_self["url"], payload=api_user_self["resp"], repeat=True)
+    traeger_client.api["username"] = "JohnyTraeger@traeger.com"
+    traeger_client.api["password"] = "abc123"
+    traeger_client.api["timeout"] = 0.1
+    response = await traeger_client.get_user_data()
+    _LOGGER.warning("get user data resp: %s\n%s", response, traeger_client.api)
+
+    traeger_client.api["api_expires"] = time.time() + 30
+
+    response = await traeger_client.get_user_data()
+    _LOGGER.warning("get user data resp: %s\n%s", response, traeger_client.api)
+    assert response
+    assert any(
+        "We had an exception: 'idToken'" in record.message for record in caplog.records
+    )
+
+
 async def test_handle_getgrills(
     traeger_client: TraegerTestClient, http: aiointercept
 ) -> None:
@@ -149,7 +232,7 @@ async def test_handle_api_timeout(
     def callback(url, **kwargs):
         """Setup API Callbacks"""
         time.sleep(2)
-        return CallbackResult(status=200, payload="badjson")
+        return CallbackResult(status=200, payload="dontmatter..TO")
 
     http.clear()
     http.post(api_token["url"], callback=callback)
@@ -194,6 +277,32 @@ async def test_handle_mqtturl_bad(
     response = await traeger_client.refresh_mqtt_url()
     assert any(
         "We had an exception: 'expiresIn'" in record.message
+        for record in caplog.records
+    )
+    _LOGGER.warning("do cognito resp: %s", response)
+
+
+async def test_handle_mqtturl_badjson(
+    traeger_client: TraegerTestClient,
+    http: aiointercept,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """test getting mqtt url with non number resposne"""
+    # pylint: disable=unused-argument
+    def callback(url, **kwargs):
+        """Setup API Callbacks"""
+        resp = copy.deepcopy(api_mqtt["resp"])
+        resp["expirationSeconds"] = f"string={resp["expirationSeconds"]}"
+        return CallbackResult(status=200, payload=resp)
+
+    http.clear()
+    http.post(api_token["url"], payload=api_token["resp"])
+    http.post(api_mqtt["url"], callback=callback)
+    traeger_client.api["username"] = "JohnyTraeger@traeger.com"
+    traeger_client.api["password"] = "abc123"
+    response = await traeger_client.refresh_mqtt_url()
+    assert any(
+        "Other Error Failed to Parse MQTT URL" in record.message
         for record in caplog.records
     )
     _LOGGER.warning("do cognito resp: %s", response)
@@ -328,7 +437,7 @@ async def test_connect_cmds(
         # Get Entity Trig Check
         entity = hass.states.get("switch.traeger_0123456789ab_connect")
         # Check Enttity
-        #assert traeger_client.mqtt_client.isconnected == item["con"]
+        assert traeger_client.mqtt_client.isconnected == item["con"]
         assert entity.state == item["state"]
         if item["Sname"] == "01-On":
             assert entity == snapshot(name=item["Sname"])
