@@ -37,11 +37,9 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
     """Traeger API Wrapper"""
 
     # pylint: disable=dangerous-default-value,too-many-arguments,too-many-positional-arguments
-    def __init__(self, hass, request_library, cfgentry=None):
-        if cfgentry is None:
-            cfgdata = {}
-            self.entry = None
-        elif isinstance(cfgentry, dict):
+    def __init__(self, hass, request_library, cfgentry):
+        if isinstance(cfgentry, dict):
+            #JSON DICT Pass for non Config'd entries.
             cfgdata = cfgentry
             self.entry = None
         else:
@@ -116,7 +114,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
                     "We had an exception: %s \n \
                 Do Cognito Response: %s", exception, response)
                 return
-        elif self.__token_remaining() < 3600 and self.api.get("api_refresh", "") != "":
+        elif self.__token_remaining() < 3600 and self.api['api_refresh'] != "":
             request_time = time.time()
             response = await self.do_token_refresh()
             _LOGGER.debug("Do Token Refresh Response: %s", response)
@@ -127,9 +125,11 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
                 _LOGGER.error(
                     "We had an exception: %s \n \
                 Do Token Refresh Response: %s", exception, response)
-                self.api.pop("api_refresh", None)
+                self.api['api_refresh'] = ""
                 self.api['api_expires'] = request_time
-                await asyncio.sleep(random.uniform(10, 20))
+                await asyncio.sleep(
+                    random.uniform(self.api["timeout"], self.api["timeout"] * 2)
+                )
                 await self.__refresh_token()
                 return
         else:
