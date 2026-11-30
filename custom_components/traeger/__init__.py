@@ -78,12 +78,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
 
     async def async_shutdown(event: Event):  # pylint: disable=unused-argument
         """Shut down the client."""
+        _LOGGER.debug("Traeger 'async_shutdown'")
         await client.kill()
 
     entry.async_on_unload(
         hass.bus.async_listen_once(EVENT_HOMEASSISTANT_STOP, async_shutdown))
-    #We dont want to reload on a cfg update.
-    #entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     return True
 
 
@@ -95,8 +94,3 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             entry, PLATFORMS):
         hass.data[DOMAIN].pop(entry.entry_id)
     return unloaded
-
-
-async def async_reload_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
-    """Reload config entry."""
-    await hass.config_entries.async_reload(entry.entry_id)

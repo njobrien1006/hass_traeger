@@ -499,3 +499,31 @@ async def test_connect_regen(
 
     # Check CON
     assert not traeger_client.mqtt_client.isconnected
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_ha_shutdown(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    snapshot: SnapshotAssertion,
+    http: aiointercept,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """test switch connect cmds"""
+
+    traeger_client = hass.data[DOMAIN][mock_config_entry.entry_id]
+    CallbackAPI(traeger_client, http)
+    # traeger_client.mqtt_client.ssl = False
+    traeger_client.mqtt_client.port = MQTTPORT
+
+    await client_connect(hass, traeger_client, api_user_self["resp"]["things"])
+
+    assert traeger_client.mqtt_client.isconnected
+    hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
+    assert not traeger_client.mqtt_client.isconnected
+
+    assert any(
+        "Traeger 'async_shutdown'" in record.message
+        for record in caplog.records
+    )
+
+    assert traeger_client.loop_task == None
