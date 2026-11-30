@@ -526,6 +526,7 @@ class TraegerMQTTClient:
         self._hass = hass
         self._grills = {}
         self._pending_subs = {}  # Subscribe mid -> grill_id
+        self._mqtt_ondisconnectip = False
 
         self.grill_callback = callback
 
@@ -579,10 +580,19 @@ class TraegerMQTTClient:
     async def disconnect(self) -> None:
         """Call disconnect"""
         _LOGGER.debug("Stopping Traeger MQTT Class")
+        self._mqtt_ondisconnectip = True
         self._hass.async_add_executor_job(self.mqtt_client.disconnect)
         _LOGGER.debug("Added disconnect to executor job (thread)")
-        while self.isconnected and self.mqtt_client.is_connected():  #Wait for disconnect to finish
-            await asyncio.sleep(0.1)
+        try:
+            async with async_timeout.timeout(5):
+                while (
+                    self.isconnected
+                    and self.mqtt_client.is_connected()
+                    and self._mqtt_ondisconnectip
+                ):  # Wait for disconnect to finish
+                    await asyncio.sleep(0.1)
+        except TimeoutError as exception:
+            _LOGGER.error("Failed to disconnect MQTT..continue: %s", exception)
         self.mqtt_client.loop_stop()
         self.isconnected = False
 
@@ -600,7 +610,7 @@ class TraegerMQTTClient:
 
     def _mqtt_ondisconnect(self, client, userdata, flags, reason_code, properties):
         """MQTT on_undisconnect"""
-        self.isconnected = False
+        self._mqtt_ondisconnectip = False
         _LOGGER.debug("OnDisconnect Callback. Client:%s userdata:%s rc:%s",
                       client, userdata, reason_code)
 
