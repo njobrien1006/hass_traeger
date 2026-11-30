@@ -152,12 +152,12 @@ class BlueprintFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
             }
             client = Traeger(self.hass, session, api)
             grills = await client.get_user_data()
-            glist = await client.get_glist(grills["things"])
-            _LOGGER.debug("Test Creds Resp: %s", glist)
             if client.api['api_token'] == "":
                 raise PermissionError("Null Token")
             if "userId" not in grills or "things" not in grills:
                 raise PermissionError("Bad User Data")
+            glist = await client.get_glist(grills["things"])
+            _LOGGER.debug("Test Creds Resp: %s", glist)
             return (
                 True,
                 client.api["username"],

@@ -10,6 +10,7 @@
     "@Velines"
   ],
   "config_flow": true,
+  "categories": ["appliances_cleaning.cooking"],
   "dependencies": ["http","lovelace","mqtt"],
   "documentation": "https://github.com/njobrien1006/hass_traeger",
   "iot_class": "cloud_push",
