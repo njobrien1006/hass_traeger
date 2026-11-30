@@ -381,7 +381,7 @@ class AccessoryTraegerClimateEntity(TraegerBaseClimate):
         """Return the current preset mode, e.g., home, away, temp."""
         if (self.grill_mqtt_msg.get("status", None) is None or
                 self.grill_mqtt_msg["status"]["probe_con"] == 0 or
-                self.target_temperature == 0):
+                self.native_target_temperature == 0):
             # Reset current preset mode
             self.current_preset_mode = PRESET_NONE
 
