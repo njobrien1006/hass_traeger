@@ -52,6 +52,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             "api_expires": cfgdata.get("api_expires", 0),
             "api_refresh": cfgdata.get("api_refresh", ""),
             "mqtt_url_expires": cfgdata.get("mqtt_url_expires", 0),
+            "mqtt_url_time": cfgdata.get("mqtt_url_time", 0),
             "mqtt_url": cfgdata.get("mqtt_url", ""),
             "grills": cfgdata.get("grills", []),
             "timeout": 10,
@@ -303,6 +304,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
                 self.api['mqtt_url_expires'] = myjson["expirationSeconds"] + \
                     mqtt_request_time
                 self.api['mqtt_url'] = myjson["signedUrl"]
+                self.api['mqtt_url_time'] = mqtt_request_time
                 success = True
             except KeyError as exception:
                 _LOGGER.error("Key Error Failed to Parse MQTT URL %s - %s",
@@ -316,6 +318,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             new_data = {
                 **self.entry.data,
                 "mqtt_url_expires": self.api['mqtt_url_expires'],
+                "mqtt_url_time": self.api['mqtt_url_time'],
                 "mqtt_url": self.api['mqtt_url'],
             }
             self.hass.config_entries.async_update_entry(
@@ -327,6 +330,20 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
         """Setup the MQTT Client and let HA deal with it."""
         _LOGGER.debug("Connect Client")
         await self.mqtt_client.connect(self.grills, self.api['mqtt_url'])
+
+    async def __await_mqtt_subscribed(self):
+        """Wait for the MQTT to be subscribed"""
+        _LOGGER.debug("Await Subscribed Client")
+        try:
+            async with async_timeout.timeout(5):
+                while self.mqtt_client.state != 5:  # Wait for mqtt to be subscribed
+                    await asyncio.sleep(0.1)
+            _LOGGER.debug("Subscribed Client")
+            return True  # Mqtt went subscribed.
+        except TimeoutError as exception:
+            _LOGGER.info("Failed to subscribe in MQTT %s", exception)
+            self.api["mqtt_url_expires"] = time.time()  # ClearURL Expiration
+            return False  # Trigger a MQTT URL refresh.
 
     def get_mqtt_msg_for_grill(self, thingname):
         """Get specifics of status"""
@@ -344,7 +361,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
         """Indicate wheather MQTT is connected."""
         if thingname not in self.mqtt_client.grills_status:
             return False
-        return self.mqtt_client.isconnected
+        return self.mqtt_client.state == 5
 
     def get_units_for_device(self, thingname):
         """Parse what units the grill is operating in."""
@@ -416,15 +433,18 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             "MQTT Logger Token Time Remaining:%s MQTT Time Remaining:%s",
             self.__token_remaining(), self.__mqtt_url_remaining())
         url_ok = True
+        if self.mqtt_client.state == 0 and time.time() - self.api["mqtt_url_time"] >= 300:
+            self.api["mqtt_url_expires"] = time.time() #ClearURL Expiration
         if self.__mqtt_url_remaining() < 60:
             # Get the new URL first. Keep the current connection if it fails.
             url_ok = await self.refresh_mqtt_url()
             if url_ok and generation == self._generation:
-                if self.mqtt_client.isconnected:
+                if self.mqtt_client.state > 0:
                     await self.mqtt_client.disconnect()
                 await self.__get_mqtt_client()
-        elif not self.mqtt_client.isconnected and generation == self._generation:
+        elif self.mqtt_client.state == 0 and generation == self._generation:
             await self.__get_mqtt_client()
+            url_ok = await self.__await_mqtt_subscribed()
         if url_ok:
             self.main_failures = 0
             delay = max(self.__mqtt_url_remaining(), self.min_dly)
@@ -433,7 +453,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             delay = min(self.min_dly * 2**(self.main_failures - 1),
                         MAX_RETRY_DELAY)
             _LOGGER.warning(
-                "No MQTT URL (failure #%s). Retry in %s seconds.",
+                "MQTT URL (failure #%s). Retry in %s seconds.",
                 self.main_failures, delay)
         if generation != self._generation:
             _LOGGER.debug("Task generation changed. Not scheduling again.")
@@ -451,7 +471,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             _LOGGER.debug("Task Info: %s TaskCancelled Status: %s",
                           self.loop_task, self.loop_task.cancelled())
             self.loop_task = None
-        if self.mqtt_client.isconnected:
+        if self.mqtt_client.state > 0:
             _LOGGER.info("Stopping MQTT")
             await self.mqtt_client.disconnect()
             for grill in self.grills:  #Mark the grill(s) disconnected so they report unavail.
@@ -514,10 +534,10 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
 
 class TraegerMQTTClient:
     """Traeger MQTT Wrapper"""
-
+    #0=Disabled;1=Connecting;2=ConnectFail;3=Connected;4=Subscribing;5=Subscribed;6=Disconnecting
     # pylint: disable=unused-argument,too-many-instance-attributes,too-many-arguments,too-many-positional-arguments
     def __init__(self, hass, callback):
-        self.isconnected = False
+        self.state = 0 #Disabled
         self.grills_status = {}
         self.context = None
         self.ssl = True
@@ -526,8 +546,6 @@ class TraegerMQTTClient:
 
         self._hass = hass
         self._grills = {}
-        self._pending_subs = {}  # Subscribe mid -> grill_id
-        self._mqtt_ondisconnectip = False
 
         self.grill_callback = callback
 
@@ -546,6 +564,7 @@ class TraegerMQTTClient:
             mqtt.CallbackAPIVersion.VERSION2, transport="websockets", client_id=clientid
         )
         self.mqtt_client.on_connect = self._mqtt_onconnect
+        self.mqtt_client.on_connect_fail = self._mqtt_onconnect_fail
         self.mqtt_client.on_subscribe = self._mqtt_onsubscribe
         self.mqtt_client.on_message = self.mqtt_onmessage
         self.mqtt_client.on_publish = self._mqtt_onpublish  #Only Tests uses this.
@@ -561,6 +580,7 @@ class TraegerMQTTClient:
                       grills,
                       mqtt_url) -> None:
         """Call Connect"""
+        self.state = 1 #Connecting
         self._grills = grills
         if self.ssl and self.context is None:
             self.context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -581,45 +601,70 @@ class TraegerMQTTClient:
     async def disconnect(self) -> None:
         """Call disconnect"""
         _LOGGER.debug("Stopping Traeger MQTT Class")
-        self._mqtt_ondisconnectip = True
+        self.state = 6 #Disconnecting
         self._hass.async_add_executor_job(self.mqtt_client.disconnect)
         _LOGGER.debug("Added disconnect to executor job (thread)")
         try:
             async with async_timeout.timeout(5):
                 while (
-                    self.isconnected
+                    self.state
                     and self.mqtt_client.is_connected()
-                    and self._mqtt_ondisconnectip
                 ):  # Wait for disconnect to finish
                     await asyncio.sleep(0.1)
         except TimeoutError as exception:
             _LOGGER.error("Failed to disconnect MQTT..continue: %s", exception)
         self.mqtt_client.loop_stop()
-        self.isconnected = False
+        self.state = 0 #Disabled
 
     def _mqtt_onconnect(self, client, userdata, flags, reason_code, properties):
         """MQTT on_connect"""
+        self.state = 3 #Connected
         self.msgcount += 1
-        self.isconnected = self.mqtt_client.is_connected()
-        self._pending_subs.clear()
+        _LOGGER.debug(
+            "OnConnect Callback. Client:%s userdata:%s flags:%s rc:%s prop:%s",
+            client,
+            userdata,
+            flags,
+            reason_code,
+            properties,
+        )
         topics = []
         for grill in self._grills:
             topics.append((f"prod/thing/update/{grill['thingName']}", 0))
         if topics:
             _LOGGER.debug("Subscribe To: %s", topics)
+            self.state = 4 #Subscribing
             client.subscribe(topics)
+
+    def _mqtt_onconnect_fail(self, client, userdata):
+        """MQTT on_connect"""
+        self.state = 2 #ConnectFail
+        _LOGGER.debug("OnConnectFail Callback. Client:%s userdata:%s",
+                      client, userdata)
 
     def _mqtt_ondisconnect(self, client, userdata, flags, reason_code, properties):
         """MQTT on_undisconnect"""
-        self._mqtt_ondisconnectip = False
-        _LOGGER.debug("OnDisconnect Callback. Client:%s userdata:%s rc:%s",
-                      client, userdata, reason_code)
+        self.state = 0 #Disabled
+        _LOGGER.debug(
+            "OnDisconnect Callback. Client:%s userdata:%s flags:%s rc:%s prop:%s",
+            client,
+            userdata,
+            flags,
+            reason_code,
+            properties,
+        )
 
     def mqtt_onmessage(self, client, userdata, message):
         """MQTT on_message"""
         self.msgcount += 1
-        _LOGGER.debug("grill_message: message.topic = %s, message.payload = %s",
-                      message.topic, message.payload)
+        _LOGGER.debug(
+            "OnMessage Callback. Client:%s userdata:%s\n\
+                grill_message: message.topic = %s, message.payload = %s",
+            client,
+            userdata,
+            message.topic,
+            message.payload,
+        )
         if message.topic.startswith("prod/thing/update/"):
             grill_id = message.topic[len("prod/thing/update/"):]
             try:
@@ -633,14 +678,15 @@ class TraegerMQTTClient:
 
     def _mqtt_onpublish(self, client, userdata, mid, reason_codes, properties):
         """MQTT on_publish"""
-        _LOGGER.debug("OnPublish Callback. Client:%s userdata:%s mid:%s",
-                      client, userdata, mid)
+        _LOGGER.debug("OnPublish Callback. Client:%s userdata:%s mid:%s rc:%s prop:%s",
+                      client, userdata, mid, reason_codes, properties)
 
     def _mqtt_onsubscribe(self, client, userdata, mid, reason_codes, properties):
         """MQTT on_subscribe"""
+        self.state = 5 #Subscribed
         self.msgcount += 1
-        _LOGGER.debug("OnSubscribe Callback. Client:%s userdata:%s mid:%s",
-                      client, userdata, mid)
+        _LOGGER.debug("OnSubscribe Callback. Client:%s userdata:%s mid:%s rc:%s prop:%s",
+                      client, userdata, mid, reason_codes, properties)
 
     def _mqtt_onsocketclose(self, client, userdata, sock):
         """MQTT on_socketclose"""

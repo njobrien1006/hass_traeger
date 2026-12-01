@@ -416,10 +416,8 @@ async def test_connect_cmds(
         _LOGGER.warning("tcmds: %s", item)
         if item.get("apiexp", False):
             traeger_client.api["api_expires"] = time.time() + 30
-            await asyncio.sleep(0.1)
         if item.get("mqtexp", False):
             traeger_client.api["mqtt_url_expires"] = time.time() + 30
-            await asyncio.sleep(0.1)
 
 
         await hass.services.async_call(
@@ -429,15 +427,14 @@ async def test_connect_cmds(
             blocking=True,
         )
         await hass.async_block_till_done()
-        while item["con"] != traeger_client.mqtt_client.isconnected:
-            await asyncio.sleep(0.1)
-        await asyncio.sleep(0.1)
+        while item["con"] != (traeger_client.mqtt_client.state == 5):
+            await asyncio.sleep(0.05)
         await client_publish(hass, traeger_client, mqtt_msg)
 
         # Get Entity Trig Check
         entity = hass.states.get("switch.traeger_0123456789ab_connect")
         # Check Enttity
-        assert traeger_client.mqtt_client.isconnected == item["con"]
+        assert (traeger_client.mqtt_client.state == 5) == item["con"]
         assert entity.state == item["state"]
         if item["Sname"] == "01-On":
             assert entity == snapshot(name=item["Sname"])
@@ -446,7 +443,6 @@ async def test_connect_cmds(
             "mqttmsgs": traeger_client.mqtt_client.msgcount,
         } == snapshot(name=f"{item['Sname']}remotecalls")
 
-        await asyncio.sleep(0.1)
         if item["con"]:
             # Try Running another start to see if it handles the task already running.
             await traeger_client.start(0)
@@ -481,7 +477,7 @@ async def test_connect_autoupdate(
     # Check CONN Update Multiple Times
     for x in range(1, 2):
         # Check CON
-        assert traeger_client.mqtt_client.isconnected
+        assert traeger_client.mqtt_client.state
 
         mem_mqtt_url_expires = traeger_client.api["mqtt_url_expires"]
         assert traeger_client.api["mqtt_url_expires"] - time.time() < 10
@@ -494,7 +490,7 @@ async def test_connect_autoupdate(
     await asyncio.sleep(0.2)
 
     # Check CON
-    assert not traeger_client.mqtt_client.isconnected
+    assert not traeger_client.mqtt_client.state
 
 
 @pytest.mark.usefixtures("socket_enabled")
@@ -522,7 +518,7 @@ async def test_connect_reconnectbadmqtt(
     await traeger_client.main()
     await asyncio.sleep(0.8)
 
-    assert traeger_client.mqtt_client.isconnected
+    assert traeger_client.mqtt_client.state
 
     mem_mqtt_url_expires = traeger_client.api["mqtt_url_expires"]
     assert traeger_client.api["mqtt_url_expires"] - time.time() < 10
@@ -547,7 +543,7 @@ async def test_connect_reconnectbadmqtt(
     await asyncio.sleep(0.2)
 
     # Check CON
-    assert not traeger_client.mqtt_client.isconnected
+    assert not traeger_client.mqtt_client.state
 
 
 @pytest.mark.usefixtures("socket_enabled")
@@ -585,7 +581,7 @@ async def test_connect_regen(
     await traeger_client.main()
     await asyncio.sleep(0.8)
 
-    assert traeger_client.mqtt_client.isconnected
+    assert traeger_client.mqtt_client.state
 
     mem_mqtt_url_expires = traeger_client.api["mqtt_url_expires"]
     assert traeger_client.api["mqtt_url_expires"] - time.time() < 10
@@ -607,7 +603,7 @@ async def test_connect_regen(
     assert traeger_client.loop_task is None
 
     # Check CON
-    assert not traeger_client.mqtt_client.isconnected
+    assert not traeger_client.mqtt_client.state
 
 @pytest.mark.usefixtures("socket_enabled")
 async def test_ha_shutdown(
@@ -625,9 +621,10 @@ async def test_ha_shutdown(
 
     await client_connect(hass, traeger_client, api_user_self["resp"]["things"])
 
-    assert traeger_client.mqtt_client.isconnected
+    assert traeger_client.mqtt_client.state
     hass.bus.async_fire(EVENT_HOMEASSISTANT_STOP)
-    assert not traeger_client.mqtt_client.isconnected
+    await asyncio.sleep(0.2)
+    assert not traeger_client.mqtt_client.state
 
     assert any(
         "Traeger 'async_shutdown'" in record.message
