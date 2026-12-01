@@ -17,7 +17,6 @@ class BlueprintFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
     """Config flow for Blueprint."""
 
     VERSION = 1
-    CONNECTION_CLASS = config_entries.CONN_CLASS_CLOUD_POLL
 
     def __init__(self):
         """Initialize."""
@@ -47,7 +46,7 @@ class BlueprintFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 user_input["api_refresh"] = api_refresh
                 await self.async_set_unique_id(username)
                 self._abort_if_unique_id_mismatch(reason="wrong_account")
-                return self.async_update_and_abort(
+                return self.async_update_reload_and_abort(
                     self._get_reconfigure_entry(),
                     data_updates=user_input,
                 )
@@ -151,14 +150,14 @@ class BlueprintFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 "api_expires": 0,
                 "grills": [],
             }
-            client = Traeger(self.hass, session, {}, api)
+            client = Traeger(self.hass, session, api)
             grills = await client.get_user_data()
-            glist = await client.get_glist(grills["things"])
-            _LOGGER.debug("Test Creds Resp: %s", glist)
             if client.api['api_token'] == "":
                 raise PermissionError("Null Token")
             if "userId" not in grills or "things" not in grills:
                 raise PermissionError("Bad User Data")
+            glist = await client.get_glist(grills["things"])
+            _LOGGER.debug("Test Creds Resp: %s", glist)
             return (
                 True,
                 client.api["username"],

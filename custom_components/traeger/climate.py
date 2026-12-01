@@ -8,11 +8,6 @@ from homeassistant.components.climate.const import (
 )
 from homeassistant.const import ATTR_TEMPERATURE, UnitOfTemperature
 
-from custom_components.traeger.notify_helper import (
-    notifyclearliveupdate,
-    notifyliveupdate_text,
-)
-
 from .const import (
     DOMAIN,
     GRILL_MIN_TEMP_C,
@@ -21,6 +16,10 @@ from .const import (
     PROBE_PRESET_MODES,
 )
 from .entity import TraegerBaseEntity, TraegerGrillMonitor
+from .notify_helper import (
+    notifyclearliveupdate,
+    notifyliveupdate_text,
+)
 
 
 async def async_setup_entry(hass, entry, async_add_entities):
@@ -59,7 +58,7 @@ class TraegerBaseClimate(ClimateEntity, TraegerBaseEntity):
 
     # Climate Properties
     @property
-    def temperature_unit(self):
+    def native_temperature_unit(self):
         """Return the unit of measurement used by the grill."""
         if self.grill_units == UnitOfTemperature.CELSIUS:
             return UnitOfTemperature.CELSIUS
@@ -103,7 +102,7 @@ class TraegerClimateEntity(TraegerBaseClimate):
 
     # Climate Properties
     @property
-    def current_temperature(self):
+    def native_current_temperature(self):
         """Return the current temperature."""
         if (
             self.curtemp != self.grill_mqtt_msg["status"]["grill"]
@@ -141,7 +140,7 @@ class TraegerClimateEntity(TraegerBaseClimate):
         return self.curtemp
 
     @property
-    def target_temperature(self):
+    def native_target_temperature(self):
         """Return the temperature we try to reach."""
         self.settemp = self.grill_mqtt_msg["status"]["set"]
         return self.settemp
@@ -283,7 +282,7 @@ class AccessoryTraegerClimateEntity(TraegerBaseClimate):
 
     # Climate Properties
     @property
-    def current_temperature(self):
+    def native_current_temperature(self):
         """Return the current temperature."""
         acc_type = self.grill_accessory["type"]
         if (
@@ -322,7 +321,7 @@ class AccessoryTraegerClimateEntity(TraegerBaseClimate):
         return self.curtemp
 
     @property
-    def target_temperature(self):
+    def native_target_temperature(self):
         """Return the temperature we try to reach."""
         acc_type = self.grill_accessory["type"]
         self.settemp = self.grill_accessory[acc_type]["set_temp"]
@@ -381,7 +380,7 @@ class AccessoryTraegerClimateEntity(TraegerBaseClimate):
         """Return the current preset mode, e.g., home, away, temp."""
         if (self.grill_mqtt_msg.get("status", None) is None or
                 self.grill_mqtt_msg["status"]["probe_con"] == 0 or
-                self.target_temperature == 0):
+                self.native_target_temperature == 0):
             # Reset current preset mode
             self.current_preset_mode = PRESET_NONE
 
