@@ -46,7 +46,7 @@ class BlueprintFlowHandler(config_entries.ConfigFlow, domain=DOMAIN):
                 user_input["api_refresh"] = api_refresh
                 await self.async_set_unique_id(username)
                 self._abort_if_unique_id_mismatch(reason="wrong_account")
-                return self.async_update_and_abort(
+                return self.async_update_reload_and_abort(
                     self._get_reconfigure_entry(),
                     data_updates=user_input,
                 )
