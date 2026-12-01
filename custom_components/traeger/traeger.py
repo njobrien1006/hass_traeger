@@ -404,8 +404,9 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
         (min_dly, 2*min_dly, ... up to MAX_RETRY_DELAY) so a failing API
         is not requested every min_dly seconds.
         """
-        async with self._main_lock:
-            await self.__main()
+        if self.grills:
+            async with self._main_lock:
+                await self.__main()
 
     async def __main(self):
         """Body of main(). Call only with _main_lock held."""
