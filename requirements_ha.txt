@@ -1,6 +1,7 @@
+aiohasupervisor==0.11.0
 gazetteer-matcher==1.1.0
 ha-ffmpeg==3.2.2
-hassil==3.12.1
+hassil==3.13.1
 mutagen==1.48.1
 pymicro-vad==1.0.1
 pyspeex-noise==1.0.2
