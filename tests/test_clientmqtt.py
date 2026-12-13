@@ -3,10 +3,17 @@
 import asyncio
 import json
 import logging
+import re
+import socket
 
 import pytest
 from aiointercept import aiointercept
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from paho.mqtt.client import MQTTMessage
+from pytest_homeassistant.common import MockConfigEntry
+
+from custom_components.traeger.const import DOMAIN
 
 from .conftest import TraegerTestClient
 from .zzcommon import client_connect, client_disconnect
@@ -111,3 +118,73 @@ def test_handle_good_topic_and_message(traeger_client: TraegerTestClient) -> Non
     assert traeger_client.mqtt_client.grills_status["0123456789ab"] == json.loads(
         message.payload
     )
+
+
+def _drop_connection(traeger_client: TraegerTestClient) -> None:
+    """Close the MQTT socket under paho, as a network drop would."""
+    # pylint: disable=protected-access
+    websocket = traeger_client.mqtt_client.mqtt_client.socket()
+    websocket._socket.shutdown(socket.SHUT_RDWR)
+
+
+def _loop_thread_alive(traeger_client: TraegerTestClient) -> bool:
+    """Tell whether paho's network loop thread is running."""
+    # pylint: disable=protected-access
+    thread = traeger_client.mqtt_client.mqtt_client._thread
+    return thread is not None and thread.is_alive()
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_kill_after_unexpected_drop(
+    traeger_client: TraegerTestClient, http: aiointercept
+) -> None:
+    """kill() stops paho's loop after an unexpected drop."""
+    await client_connect(
+        traeger_client.hass, traeger_client, api_user_self["resp"]["things"]
+    )
+    assert _loop_thread_alive(traeger_client)
+
+    _drop_connection(traeger_client)
+    async with asyncio.timeout(5):
+        while traeger_client.mqtt_client.state != 0:
+            await asyncio.sleep(0.05)
+    # paho is now waiting to reconnect, and its thread is still running.
+    assert _loop_thread_alive(traeger_client)
+
+    await traeger_client.kill()
+
+    assert not _loop_thread_alive(traeger_client)
+    assert not traeger_client.mqtt_client.loop_running
+    assert traeger_client.mqtt_client.state == 0
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_disconnect_when_never_connected(
+    traeger_client: TraegerTestClient,
+) -> None:
+    """disconnect() is safe when no loop was started."""
+    assert not traeger_client.mqtt_client.loop_running
+    await traeger_client.mqtt_client.disconnect()
+    assert traeger_client.mqtt_client.state == 0
+    assert not traeger_client.mqtt_client.loop_running
+
+
+async def test_client_id_per_config_entry(
+    hass: HomeAssistant, http: aiointercept
+) -> None:
+    """Each config entry gets its own stable MQTT client id."""
+    hass.data["core.uuid"] = "0123456789abcdef0123456789abcdef"
+    session = async_get_clientsession(hass)
+    entry_a = MockConfigEntry(domain=DOMAIN, data={})
+    entry_b = MockConfigEntry(domain=DOMAIN, data={})
+
+    client_a = TraegerTestClient(hass, session, entry_a)
+    client_a_again = TraegerTestClient(hass, session, entry_a)
+    client_b = TraegerTestClient(hass, session, entry_b)
+
+    id_a = client_a.mqtt_client.client_id
+    assert id_a == client_a_again.mqtt_client.client_id
+    assert id_a != client_b.mqtt_client.client_id
+    # Same length and alphabet as before: 22 URL-safe base64 characters.
+    assert len(id_a) == 22
+    assert re.fullmatch(r"[A-Za-z0-9_-]{22}", id_a)
