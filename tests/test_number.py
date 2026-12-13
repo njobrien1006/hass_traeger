@@ -653,3 +653,66 @@ async def test_number_cookcycle(
     assert entity == snapshot(name=f"{snapshotname:02d}-not_connected")
 
     await client_disconnect(hass, traeger_client)
+
+
+@pytest.mark.usefixtures("socket_enabled")
+@pytest.mark.parametrize(
+    "steps, advance",
+    [
+        # Last step advances on grill temperature.
+        ([{"act_temp_adv": 200}], {"grill": 200}),
+        # Last step advances on the cook timer.
+        ([{"set_temp": 225}, {"use_timer": 1}], {"cook_timer_complete": 1}),
+    ],
+)
+async def test_number_cookcycle_last_step_without_shutdown(
+    steps,
+    advance,
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    http: aiointercept,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """A cycle whose last step is not a shutdown ends at 0 when that step advances."""
+    # pylint: disable=too-many-arguments,too-many-positional-arguments
+    entity_id = "number.traeger_0123456789ab_cook_cycle"
+    traeger_client = hass.data[DOMAIN][mock_config_entry.entry_id]
+    CallbackAPI(traeger_client, http)
+    await client_connect(hass, traeger_client, api_user_self["resp"]["things"])
+
+    # Grill cooking, below the advance temperature.
+    mqtt_msg_change = traeger_client.mqtt_client.grills_status["0123456789ab"]
+    mqtt_msg_change["status"]["connected"] = True
+    mqtt_msg_change["status"]["system_status"] = 6
+    await client_publish(hass, traeger_client, mqtt_msg_change)
+
+    await hass.services.async_call(
+        "traeger",
+        "set_custom_cook",
+        {"entity_id": entity_id, "steps": steps},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    await traeger_client.get_entities()
+
+    # Go to the last step.
+    await hass.services.async_call(
+        "number",
+        "SET_VALUE",
+        {"entity_id": entity_id, "value": len(steps)},
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    await asyncio.sleep(0.05)
+    assert hass.states.get(entity_id).state == str(len(steps))
+
+    # Meet the last step's advance condition.
+    caplog.clear()
+    mqtt_msg_change = traeger_client.mqtt_client.grills_status["0123456789ab"]
+    mqtt_msg_change["status"].update(advance)
+    await client_publish(hass, traeger_client, mqtt_msg_change, 0.1)
+
+    assert "IndexError" not in caplog.text
+    assert hass.states.get(entity_id).state == "0"
+
+    await client_disconnect(hass, traeger_client)
