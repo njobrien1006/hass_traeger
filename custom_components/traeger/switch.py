@@ -87,7 +87,6 @@ class TraegerSwitchEntity(TraegerBaseSwitch):
     def __init__(self, client, grill_id, devname, friendly_name, iconinp,
                  on_cmd, off_cmd):
         super().__init__(client, grill_id, devname, friendly_name)
-        self.grill_register_callback()
         self.iconinp = iconinp
         self.on_cmd = on_cmd
         self.off_cmd = off_cmd

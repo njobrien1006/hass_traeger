@@ -632,3 +632,27 @@ async def test_ha_shutdown(
     )
 
     assert traeger_client.loop_task is None
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_one_callback_per_entity(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    http: aiointercept,
+) -> None:
+    """Each entity registers one grill callback, so each update writes its state once."""
+    traeger_client = hass.data[DOMAIN][mock_config_entry.entry_id]
+    CallbackAPI(traeger_client, http)
+    # The first grill message adds the probe (accessory) entities.
+    await client_connect(hass, traeger_client, api_user_self["resp"]["things"])
+
+    callbacks = traeger_client.grill_callbacks["0123456789ab"]
+    owners = [callback.__self__ for callback in callbacks]
+    accessory_owners = [owner for owner in owners if hasattr(owner, "sensor_id")]
+    assert accessory_owners, "expected probe entities to be added"
+    duplicated = sorted(
+        {type(owner).__name__ for owner in owners if owners.count(owner) > 1}
+    )
+    assert duplicated == []
+
+    await client_disconnect(hass, traeger_client)
