@@ -439,9 +439,10 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             # Get the new URL first. Keep the current connection if it fails.
             url_ok = await self.refresh_mqtt_url()
             if url_ok and generation == self._generation:
-                if self.mqtt_client.state > 0:
+                if self.mqtt_client.loop_running:
                     await self.mqtt_client.disconnect()
-                await self.__get_mqtt_client()
+                if generation == self._generation:  # kill() may run during disconnect.
+                    await self.__get_mqtt_client()
         elif self.mqtt_client.state == 0 and generation == self._generation:
             await self.__get_mqtt_client()
             url_ok = await self.__await_mqtt_subscribed()
@@ -471,7 +472,9 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             _LOGGER.debug("Task Info: %s TaskCancelled Status: %s",
                           self.loop_task, self.loop_task.cancelled())
             self.loop_task = None
-        if self.mqtt_client.state > 0:
+        # After an unexpected drop, state is 0 but paho's loop thread is still
+        # running and reconnecting. Stop it too.
+        if self.mqtt_client.loop_running:
             _LOGGER.info("Stopping MQTT")
             await self.mqtt_client.disconnect()
             for grill in self.grills:  #Mark the grill(s) disconnected so they report unavail.
@@ -538,6 +541,7 @@ class TraegerMQTTClient:
     # pylint: disable=unused-argument,too-many-instance-attributes,too-many-arguments,too-many-positional-arguments
     def __init__(self, hass, callback):
         self.state = 0 #Disabled
+        self.loop_running = False  # True from loop_start() until loop_stop().
         self.grills_status = {}
         self.context = None
         self.ssl = True
@@ -596,6 +600,7 @@ class TraegerMQTTClient:
         self.mqtt_client.connect_async(mqtt_parts.netloc, self.port, keepalive=300)
         _LOGGER.debug("Starting Traeger MQTT Class")
         self.mqtt_client.loop_start()
+        self.loop_running = True
         _LOGGER.debug("Started Traeger MQTT Class")
 
     async def disconnect(self) -> None:
@@ -613,7 +618,11 @@ class TraegerMQTTClient:
                     await asyncio.sleep(0.1)
         except TimeoutError as exception:
             _LOGGER.error("Failed to disconnect MQTT..continue: %s", exception)
-        self.mqtt_client.loop_stop()
+        if self.loop_running:
+            # loop_stop() joins paho's thread, which can take a second. Keep it
+            # off the event loop.
+            await self._hass.async_add_executor_job(self.mqtt_client.loop_stop)
+            self.loop_running = False
         self.state = 0 #Disabled
 
     def _mqtt_onconnect(self, client, userdata, flags, reason_code, properties):

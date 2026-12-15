@@ -535,9 +535,11 @@ async def test_connect_reconnectbadmqtt(
 
     http.post(api_mqtt["url"], payload=api_mqtt_resp, repeat=True)
 
-    await asyncio.sleep(1.0)
-
-    assert traeger_client.api["mqtt_url_expires"] > time.time()
+    # The retry delay has backed off by now, so wait for the next retry to
+    # get a new URL instead of checking after a fixed time.
+    async with asyncio.timeout(10):
+        while traeger_client.api["mqtt_url_expires"] <= time.time():
+            await asyncio.sleep(0.05)
 
     await traeger_client.kill()
     await asyncio.sleep(0.2)
