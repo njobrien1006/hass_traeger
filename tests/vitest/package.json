@@ -1,0 +1,17 @@
+{
+  "name": "vitest",
+  "version": "1.0.0",
+  "description": "Test HA Strategies with Vitest",
+  "scripts": {
+    "test": "vitest"
+  },
+  "keywords": [],
+  "author": "njobrien1006",
+  "devDependencies": {
+    "happy-dom": "^21.0.4",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "22": "^0.0.0"
+  }
+}

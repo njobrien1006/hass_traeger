@@ -158,7 +158,13 @@ Name | Description
 
 ## Strategies
 
-A [custom strategy](https://developers.home-assistant.io/docs/frontend/custom-ui/custom-strategy/) is available for the integration like this:
+[Custom strategies](https://developers.home-assistant.io/docs/frontend/custom-ui/custom-strategy/) are available for the integration like this:
+
+View..Section available via the UI:
+![secstrat][secstratimg]
+
+Dashboard..Views available via the UI:
+![dashstrat][dashstratimg]
 
 Full Lovelace `Raw configuration editor`
 ```yaml
@@ -185,9 +191,6 @@ Note that the strategy can only be removed or modified in the Full Lovelace `Raw
 
 As part of the strategy, it also has a custom card that displays the YAML if you would like customize.
 
-## Dashboard Quick Start / Example
-
-Example Lovelace view of exposed entities [LovelaceUI](README_LovelaceUI.md) like [LoveLace Ref](https://github.com/njobrien1006/hass_traeger/blob/master/images/lovelace.png) above.
 
 ## Configuration is done in the UI
 
@@ -213,5 +216,7 @@ If you want to contribute to this please read the [Contribution guidelines](CONT
 [license-shield]: https://img.shields.io/github/license/custom-components/blueprint.svg?style=flat
 [releases-shield]: https://img.shields.io/github/v/release/njobrien1006/hass_traeger.svg?style=flat
 [releases]: https://github.com/njobrien1006/hass_traeger/releases
+[secstratimg]: https://github.com/njobrien1006/hass_traeger/blob/master/images/SectionStrat.png?raw=true
+[dashstratimg]: https://github.com/njobrien1006/hass_traeger/blob/master/images/DashStrat.png?raw=true
 
 

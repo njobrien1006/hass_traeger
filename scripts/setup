@@ -10,3 +10,6 @@ grep -Ei 'hassil|turbojpeg|gazetteer|mutagen|ffmpeg|pymicro|pyspeex|aiohasupervi
 uv add -r requirements.txt
 uv add -r requirements_ha.txt
 uv sync --upgrade
+cd tests/vitest/
+npm install 22
+npm install -D vitest
