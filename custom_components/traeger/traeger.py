@@ -71,11 +71,8 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
 
 
         self.grills = [{"thingName": grill} for grill in self.api["grills"]]
-        self.mqtt_client = TraegerMQTTClient(
-            self.hass,
-            self.sync_grill_callback,
-            self.entry.entry_id if self.entry else None,
-        )
+        self.mqtt_client = TraegerMQTTClient(self.hass,
+                                             self.sync_grill_callback)
         self.entities = {}
         self.notify = dict.fromkeys(cfgdata.get("notify_list",[]))
 
@@ -444,7 +441,8 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             if url_ok and generation == self._generation:
                 if self.mqtt_client.loop_running:
                     await self.mqtt_client.disconnect()
-                await self.__get_mqtt_client()
+                if generation == self._generation:  # kill() may run during disconnect.
+                    await self.__get_mqtt_client()
         elif self.mqtt_client.state == 0 and generation == self._generation:
             await self.__get_mqtt_client()
             url_ok = await self.__await_mqtt_subscribed()
@@ -541,7 +539,7 @@ class TraegerMQTTClient:
     """Traeger MQTT Wrapper"""
     #0=Disabled;1=Connecting;2=ConnectFail;3=Connected;4=Subscribing;5=Subscribed;6=Disconnecting
     # pylint: disable=unused-argument,too-many-instance-attributes,too-many-arguments,too-many-positional-arguments
-    def __init__(self, hass, callback, entry_id=None):
+    def __init__(self, hass, callback):
         self.state = 0 #Disabled
         self.loop_running = False  # True from loop_start() until loop_stop().
         self.grills_status = {}
@@ -556,22 +554,18 @@ class TraegerMQTTClient:
         self.grill_callback = callback
 
         #22 Char Uniq (hopefully) HA ID.
-        #The broker drops a session when another one connects with the same id,
-        #so each config entry gets its own id.
-        client_uuid = uuid.UUID(self._hass.data.get("core.uuid", uuid.uuid4().hex))
-        if entry_id is not None:
-            client_uuid = uuid.uuid5(client_uuid, entry_id)
-        self.client_id = (
-            base64.urlsafe_b64encode(client_uuid.bytes)
+        clientid = (
+            base64.urlsafe_b64encode(
+                uuid.UUID(self._hass.data.get("core.uuid", uuid.uuid4().hex)).bytes
+            )
             .rstrip(b"=")
             .decode("UTF-8")
         )
 
-        _LOGGER.info("MQTTclientid %s", self.client_id)
+        _LOGGER.info("MQTTclientid %s", clientid)
 
         self.mqtt_client = AsyncMQTTClient(
-            mqtt.CallbackAPIVersion.VERSION2, transport="websockets",
-            client_id=self.client_id
+            mqtt.CallbackAPIVersion.VERSION2, transport="websockets", client_id=clientid
         )
         self.mqtt_client.on_connect = self._mqtt_onconnect
         self.mqtt_client.on_connect_fail = self._mqtt_onconnect_fail

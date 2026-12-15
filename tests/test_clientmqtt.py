@@ -3,17 +3,13 @@
 import asyncio
 import json
 import logging
-import re
 import socket
+import threading
+import time
 
 import pytest
 from aiointercept import aiointercept
-from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from paho.mqtt.client import MQTTMessage
-from pytest_homeassistant.common import MockConfigEntry
-
-from custom_components.traeger.const import DOMAIN
 
 from .conftest import TraegerTestClient
 from .zzcommon import client_connect, client_disconnect
@@ -169,22 +165,38 @@ async def test_disconnect_when_never_connected(
     assert not traeger_client.mqtt_client.loop_running
 
 
-async def test_client_id_per_config_entry(
-    hass: HomeAssistant, http: aiointercept
+@pytest.mark.usefixtures("socket_enabled")
+async def test_kill_during_reconnect(
+    traeger_client: TraegerTestClient, http: aiointercept
 ) -> None:
-    """Each config entry gets its own stable MQTT client id."""
-    hass.data["core.uuid"] = "0123456789abcdef0123456789abcdef"
-    session = async_get_clientsession(hass)
-    entry_a = MockConfigEntry(domain=DOMAIN, data={})
-    entry_b = MockConfigEntry(domain=DOMAIN, data={})
+    """kill() during main()'s URL-refresh reconnect leaves no connection behind."""
+    traeger_client.grills = api_user_self["resp"]["things"]
+    await client_connect(
+        traeger_client.hass, traeger_client, api_user_self["resp"]["things"]
+    )
 
-    client_a = TraegerTestClient(hass, session, entry_a)
-    client_a_again = TraegerTestClient(hass, session, entry_a)
-    client_b = TraegerTestClient(hass, session, entry_b)
+    # Slow down the disconnect so kill() lands in the middle of it.
+    paho = traeger_client.mqtt_client.mqtt_client
+    loop_stop = paho.loop_stop
+    stopping = threading.Event()
 
-    id_a = client_a.mqtt_client.client_id
-    assert id_a == client_a_again.mqtt_client.client_id
-    assert id_a != client_b.mqtt_client.client_id
-    # Same length and alphabet as before: 22 URL-safe base64 characters.
-    assert len(id_a) == 22
-    assert re.fullmatch(r"[A-Za-z0-9_-]{22}", id_a)
+    def slow_loop_stop():
+        stopping.set()
+        time.sleep(0.5)
+        return loop_stop()
+
+    paho.loop_stop = slow_loop_stop
+
+    # An expired URL makes main() get a new one, disconnect, then reconnect.
+    traeger_client.api["mqtt_url_expires"] = time.time()
+    main = asyncio.create_task(traeger_client.main())
+    async with asyncio.timeout(5):
+        while not stopping.is_set():
+            await asyncio.sleep(0.01)
+
+    await traeger_client.kill()
+    await main
+    await asyncio.sleep(0.5)  # Time for a reconnect, if one was started.
+
+    assert not _loop_thread_alive(traeger_client)
+    assert traeger_client.mqtt_client.state == 0
