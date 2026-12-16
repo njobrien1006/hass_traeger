@@ -14,11 +14,30 @@
         "mode": "storage"
       },
       {
-        "id": "dashboard_grill",
+        "id": "traeger_grill_dashboard",
         "require_admin": false,
         "show_in_sidebar": true,
-        "title": "Grill",
-        "url_path": "dashboard-grill",
+        "icon": "mdi:grill",
+        "title": "Traeger Grill Dashboard",
+        "url_path": "traeger-grill-dashboard",
+        "mode": "storage"
+      },
+      {
+        "id": "traeger_grill_section",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "title": "Traeger Grill Section",
+        "url_path": "traeger-grill-section",
+        "mode": "storage",
+        "icon": "mdi:grill"
+      },
+      {
+        "id": "traeger_grill_view",
+        "require_admin": false,
+        "show_in_sidebar": true,
+        "icon": "mdi:grill",
+        "title": "Traeger Grill View",
+        "url_path": "traeger-grill-view",
         "mode": "storage"
       }
     ]

@@ -1,15 +1,15 @@
 {
   "version": 1,
   "minor_version": 1,
-  "key": "lovelace.dashboard_grill",
+  "key": "lovelace.traeger_grill_view",
   "data": {
     "config": {
       "views": [
         {
           "type": "masonry",
           "path": "grill",
-          "title": "grill",
-          "icon": "mdi:grill-outline",
+          "title": "Grill",
+          "icon": "mdi:grill",
           "strategy": {
             "type": "custom:traeger-strat"
           },
