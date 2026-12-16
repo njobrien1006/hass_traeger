@@ -9,9 +9,13 @@ import time
 
 import pytest
 from aiointercept import aiointercept
+from homeassistant.core import HomeAssistant
 from paho.mqtt.client import MQTTMessage
+from pytest_homeassistant.common import MockConfigEntry
 
-from .conftest import TraegerTestClient
+from custom_components.traeger.const import DOMAIN
+
+from .conftest import MQTTPORT, TraegerTestClient
 from .zzcommon import client_connect, client_disconnect
 from .zzMockResp import api_user_self, mqtt_msg
 
@@ -200,3 +204,45 @@ async def test_kill_during_reconnect(
 
     assert not _loop_thread_alive(traeger_client)
     assert traeger_client.mqtt_client.state == 0
+
+
+async def _connect_entry_client(hass: HomeAssistant, entry: MockConfigEntry):
+    """Connect the config entry's client to the test broker; return the client."""
+    # pylint: disable=protected-access
+    traeger_client = hass.data[DOMAIN][entry.entry_id]
+    traeger_client.mqtt_client.port = MQTTPORT
+    traeger_client.api["mqtt_url"] = "wss://127.0.0.1/mqtt?1391charsWORTHofCreds"
+    await traeger_client._Traeger__get_mqtt_client()
+    return traeger_client
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_assigned_clientid_saved(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """With no saved client id, the server assigns one and it is saved in the entry."""
+    assert not mock_config_entry.data.get("mqtt_clientid")
+
+    traeger_client = await _connect_entry_client(hass, mock_config_entry)
+
+    assigned = traeger_client.mqtt_client.clientid
+    assert assigned
+    assert mock_config_entry.data["mqtt_clientid"] == assigned
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_assigned_clientid_reused_on_reconnect(
+    hass: HomeAssistant, mock_config_entry: MockConfigEntry
+) -> None:
+    """A reconnect in the same session keeps the assigned client id."""
+    traeger_client = await _connect_entry_client(hass, mock_config_entry)
+    assigned = traeger_client.mqtt_client.clientid
+
+    # As main() does when it refreshes the MQTT URL.
+    await traeger_client.mqtt_client.disconnect()
+    await _connect_entry_client(hass, mock_config_entry)
+
+    assert traeger_client.mqtt_client.clientid == assigned
+    assert mock_config_entry.data["mqtt_clientid"] == assigned
+    # Kept in step with the entry, so a reconnect does not log and save it again.
+    assert traeger_client.api["mqtt_clientid"] == assigned

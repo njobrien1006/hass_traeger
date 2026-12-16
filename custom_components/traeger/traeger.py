@@ -336,6 +336,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
                 self.mqtt_client.clientid,
                 self.api["mqtt_clientid"],
             )
+            self.api["mqtt_clientid"] = self.mqtt_client.clientid
             new_data = {
                 **self.entry.data,
                 "mqtt_clientid": self.mqtt_client.clientid,
@@ -645,6 +646,9 @@ class TraegerMQTTClient:
         self.clientid = str(
             getattr(properties, "AssignedClientIdentifier", self.clientid)
         ).replace("$GEN/", "")
+        # paho keeps the id it was created with. Give it the assigned id so
+        # reconnects in this session reuse it.
+        client._client_id = self.clientid.encode("utf-8")  # pylint: disable=protected-access
         _LOGGER.debug("MQTTonConnectclientid %s", self.clientid)
         _LOGGER.debug(
             "OnConnect Callback. Client:%s userdata:%s flags:%s rc:%s prop:%s",
