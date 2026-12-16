@@ -443,7 +443,9 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 1`] = `
               "type": "vertical-stack",
               "cards": [
                 {
-                  "type": "horizontal-stack",
+                  "type": "grid",
+                  "square": false,
+                  "columns": 4,
                   "cards": [
                     {
                       "show_name": true,
@@ -494,6 +496,25 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 1`] = `
                         "service": "traeger.set_custom_cook",
                         "data": {
                           "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_0123456789ab_cook_cycle",
                           "steps": [
                             {
                               "time_set": 15,
@@ -529,11 +550,6 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 1`] = `
                       },
                       "icon": "mdi:food-drumstick",
                     },
-                  ],
-                },
-                {
-                  "type": "horizontal-stack",
-                  "cards": [
                     {
                       "show_name": true,
                       "show_icon": true,
@@ -656,11 +672,6 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 1`] = `
                         "action": "none",
                       },
                     },
-                  ],
-                },
-                {
-                  "type": "horizontal-stack",
-                  "cards": [
                     {
                       "show_name": true,
                       "show_icon": true,
@@ -779,7 +790,7 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 1`] = `
                           ],
                         },
                       },
-                      "icon": "",
+                      "icon": "mdi:chef-hat",
                       "name": "P.Ribs",
                       "hold_action": {
                         "action": "none",
@@ -842,11 +853,49 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 1`] = `
                           ],
                         },
                       },
-                      "icon": "",
+                      "icon": "mdi:chef-hat",
                       "hold_action": {
                         "action": "none",
                       },
                       "name": "Roast",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
                     },
                   ],
                 },
@@ -861,9 +910,9 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 1`] = `
                   "card": {
                     "type": "markdown",
                     "title": "Johny's Traeger Cook Cycle Steps",
-                    "content": "{% set entity = 'number.traeger_0123456789ab_cook_cycle'%}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
+                    "content": "{% set entity = 'number.traeger_0123456789ab_cook_cycle'%}{% if states[entity] is not none %}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
 
-{% endif %}{% endfor %}",
+{% endif %}{% endfor %}{% endif %}",
                   },
                 },
               ],
@@ -1406,7 +1455,9 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 2`] = `
               "type": "vertical-stack",
               "cards": [
                 {
-                  "type": "horizontal-stack",
+                  "type": "grid",
+                  "square": false,
+                  "columns": 4,
                   "cards": [
                     {
                       "show_name": true,
@@ -1457,6 +1508,25 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 2`] = `
                         "service": "traeger.set_custom_cook",
                         "data": {
                           "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_cd0123456789_cook_cycle",
                           "steps": [
                             {
                               "time_set": 15,
@@ -1492,11 +1562,6 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 2`] = `
                       },
                       "icon": "mdi:food-drumstick",
                     },
-                  ],
-                },
-                {
-                  "type": "horizontal-stack",
-                  "cards": [
                     {
                       "show_name": true,
                       "show_icon": true,
@@ -1619,11 +1684,6 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 2`] = `
                         "action": "none",
                       },
                     },
-                  ],
-                },
-                {
-                  "type": "horizontal-stack",
-                  "cards": [
                     {
                       "show_name": true,
                       "show_icon": true,
@@ -1742,7 +1802,7 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 2`] = `
                           ],
                         },
                       },
-                      "icon": "",
+                      "icon": "mdi:chef-hat",
                       "name": "P.Ribs",
                       "hold_action": {
                         "action": "none",
@@ -1805,11 +1865,49 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 2`] = `
                           ],
                         },
                       },
-                      "icon": "",
+                      "icon": "mdi:chef-hat",
                       "hold_action": {
                         "action": "none",
                       },
                       "name": "Roast",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
                     },
                   ],
                 },
@@ -1824,9 +1922,9 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 2`] = `
                   "card": {
                     "type": "markdown",
                     "title": "JohnysOtherOfflineGrill Cook Cycle Steps",
-                    "content": "{% set entity = 'number.traeger_cd0123456789_cook_cycle'%}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
+                    "content": "{% set entity = 'number.traeger_cd0123456789_cook_cycle'%}{% if states[entity] is not none %}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
 
-{% endif %}{% endfor %}",
+{% endif %}{% endfor %}{% endif %}",
                   },
                 },
               ],
@@ -2285,7 +2383,9 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev1 1`] = `
               "type": "vertical-stack",
               "cards": [
                 {
-                  "type": "horizontal-stack",
+                  "type": "grid",
+                  "square": false,
+                  "columns": 4,
                   "cards": [
                     {
                       "show_name": true,
@@ -2336,6 +2436,25 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev1 1`] = `
                         "service": "traeger.set_custom_cook",
                         "data": {
                           "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_0123456789ab_cook_cycle",
                           "steps": [
                             {
                               "time_set": 15,
@@ -2371,11 +2490,6 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev1 1`] = `
                       },
                       "icon": "mdi:food-drumstick",
                     },
-                  ],
-                },
-                {
-                  "type": "horizontal-stack",
-                  "cards": [
                     {
                       "show_name": true,
                       "show_icon": true,
@@ -2498,11 +2612,6 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev1 1`] = `
                         "action": "none",
                       },
                     },
-                  ],
-                },
-                {
-                  "type": "horizontal-stack",
-                  "cards": [
                     {
                       "show_name": true,
                       "show_icon": true,
@@ -2621,7 +2730,7 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev1 1`] = `
                           ],
                         },
                       },
-                      "icon": "",
+                      "icon": "mdi:chef-hat",
                       "name": "P.Ribs",
                       "hold_action": {
                         "action": "none",
@@ -2684,11 +2793,49 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev1 1`] = `
                           ],
                         },
                       },
-                      "icon": "",
+                      "icon": "mdi:chef-hat",
                       "hold_action": {
                         "action": "none",
                       },
                       "name": "Roast",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
                     },
                   ],
                 },
@@ -2703,9 +2850,9 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev1 1`] = `
                   "card": {
                     "type": "markdown",
                     "title": "Johny's Traeger Cook Cycle Steps",
-                    "content": "{% set entity = 'number.traeger_0123456789ab_cook_cycle'%}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
+                    "content": "{% set entity = 'number.traeger_0123456789ab_cook_cycle'%}{% if states[entity] is not none %}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
 
-{% endif %}{% endfor %}",
+{% endif %}{% endfor %}{% endif %}",
                   },
                 },
               ],
@@ -3248,7 +3395,9 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev2 1`] = `
               "type": "vertical-stack",
               "cards": [
                 {
-                  "type": "horizontal-stack",
+                  "type": "grid",
+                  "square": false,
+                  "columns": 4,
                   "cards": [
                     {
                       "show_name": true,
@@ -3299,6 +3448,25 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev2 1`] = `
                         "service": "traeger.set_custom_cook",
                         "data": {
                           "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_cd0123456789_cook_cycle",
                           "steps": [
                             {
                               "time_set": 15,
@@ -3334,11 +3502,6 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev2 1`] = `
                       },
                       "icon": "mdi:food-drumstick",
                     },
-                  ],
-                },
-                {
-                  "type": "horizontal-stack",
-                  "cards": [
                     {
                       "show_name": true,
                       "show_icon": true,
@@ -3461,11 +3624,6 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev2 1`] = `
                         "action": "none",
                       },
                     },
-                  ],
-                },
-                {
-                  "type": "horizontal-stack",
-                  "cards": [
                     {
                       "show_name": true,
                       "show_icon": true,
@@ -3584,7 +3742,7 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev2 1`] = `
                           ],
                         },
                       },
-                      "icon": "",
+                      "icon": "mdi:chef-hat",
                       "name": "P.Ribs",
                       "hold_action": {
                         "action": "none",
@@ -3647,11 +3805,49 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev2 1`] = `
                           ],
                         },
                       },
-                      "icon": "",
+                      "icon": "mdi:chef-hat",
                       "hold_action": {
                         "action": "none",
                       },
                       "name": "Roast",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
+                    },
+                    {
+                      "show_name": true,
+                      "show_icon": true,
+                      "type": "button",
+                      "tap_action": {
+                        "action": "call-service",
+                        "service": "traeger.set_custom_cook",
+                        "data": {
+                          "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                          "steps": [],
+                        },
+                        "target": {},
+                      },
+                      "name": "Clear Cycle",
+                      "hold_action": {
+                        "action": "none",
+                      },
+                      "icon": "mdi:cancel",
                     },
                   ],
                 },
@@ -3666,9 +3862,9 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev2 1`] = `
                   "card": {
                     "type": "markdown",
                     "title": "JohnysOtherOfflineGrill Cook Cycle Steps",
-                    "content": "{% set entity = 'number.traeger_cd0123456789_cook_cycle'%}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
+                    "content": "{% set entity = 'number.traeger_cd0123456789_cook_cycle'%}{% if states[entity] is not none %}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
 
-{% endif %}{% endfor %}",
+{% endif %}{% endfor %}{% endif %}",
                   },
                 },
               ],
@@ -4136,7 +4332,9 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 7`] = `
       "type": "vertical-stack",
       "cards": [
         {
-          "type": "horizontal-stack",
+          "type": "grid",
+          "square": false,
+          "columns": 4,
           "cards": [
             {
               "show_name": true,
@@ -4187,6 +4385,25 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 7`] = `
                 "service": "traeger.set_custom_cook",
                 "data": {
                   "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_0123456789ab_cook_cycle",
                   "steps": [
                     {
                       "time_set": 15,
@@ -4222,11 +4439,6 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 7`] = `
               },
               "icon": "mdi:food-drumstick",
             },
-          ],
-        },
-        {
-          "type": "horizontal-stack",
-          "cards": [
             {
               "show_name": true,
               "show_icon": true,
@@ -4349,11 +4561,6 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 7`] = `
                 "action": "none",
               },
             },
-          ],
-        },
-        {
-          "type": "horizontal-stack",
-          "cards": [
             {
               "show_name": true,
               "show_icon": true,
@@ -4472,7 +4679,7 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 7`] = `
                   ],
                 },
               },
-              "icon": "",
+              "icon": "mdi:chef-hat",
               "name": "P.Ribs",
               "hold_action": {
                 "action": "none",
@@ -4535,11 +4742,49 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 7`] = `
                   ],
                 },
               },
-              "icon": "",
+              "icon": "mdi:chef-hat",
               "hold_action": {
                 "action": "none",
               },
               "name": "Roast",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
             },
           ],
         },
@@ -4554,9 +4799,9 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 7`] = `
           "card": {
             "type": "markdown",
             "title": "Johny's Traeger Cook Cycle Steps",
-            "content": "{% set entity = 'number.traeger_0123456789ab_cook_cycle'%}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
+            "content": "{% set entity = 'number.traeger_0123456789ab_cook_cycle'%}{% if states[entity] is not none %}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
 
-{% endif %}{% endfor %}",
+{% endif %}{% endfor %}{% endif %}",
           },
         },
       ],
@@ -5103,7 +5348,9 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 14`] = `
       "type": "vertical-stack",
       "cards": [
         {
-          "type": "horizontal-stack",
+          "type": "grid",
+          "square": false,
+          "columns": 4,
           "cards": [
             {
               "show_name": true,
@@ -5154,6 +5401,25 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 14`] = `
                 "service": "traeger.set_custom_cook",
                 "data": {
                   "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_cd0123456789_cook_cycle",
                   "steps": [
                     {
                       "time_set": 15,
@@ -5189,11 +5455,6 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 14`] = `
               },
               "icon": "mdi:food-drumstick",
             },
-          ],
-        },
-        {
-          "type": "horizontal-stack",
-          "cards": [
             {
               "show_name": true,
               "show_icon": true,
@@ -5316,11 +5577,6 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 14`] = `
                 "action": "none",
               },
             },
-          ],
-        },
-        {
-          "type": "horizontal-stack",
-          "cards": [
             {
               "show_name": true,
               "show_icon": true,
@@ -5439,7 +5695,7 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 14`] = `
                   ],
                 },
               },
-              "icon": "",
+              "icon": "mdi:chef-hat",
               "name": "P.Ribs",
               "hold_action": {
                 "action": "none",
@@ -5502,11 +5758,49 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 14`] = `
                   ],
                 },
               },
-              "icon": "",
+              "icon": "mdi:chef-hat",
               "hold_action": {
                 "action": "none",
               },
               "name": "Roast",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
             },
           ],
         },
@@ -5521,9 +5815,9 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 14`] = `
           "card": {
             "type": "markdown",
             "title": "JohnysOtherOfflineGrill Cook Cycle Steps",
-            "content": "{% set entity = 'number.traeger_cd0123456789_cook_cycle'%}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
+            "content": "{% set entity = 'number.traeger_cd0123456789_cook_cycle'%}{% if states[entity] is not none %}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
 
-{% endif %}{% endfor %}",
+{% endif %}{% endfor %}{% endif %}",
           },
         },
       ],
@@ -5986,7 +6280,9 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev1 7`] = `
       "type": "vertical-stack",
       "cards": [
         {
-          "type": "horizontal-stack",
+          "type": "grid",
+          "square": false,
+          "columns": 4,
           "cards": [
             {
               "show_name": true,
@@ -6037,6 +6333,25 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev1 7`] = `
                 "service": "traeger.set_custom_cook",
                 "data": {
                   "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_0123456789ab_cook_cycle",
                   "steps": [
                     {
                       "time_set": 15,
@@ -6072,11 +6387,6 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev1 7`] = `
               },
               "icon": "mdi:food-drumstick",
             },
-          ],
-        },
-        {
-          "type": "horizontal-stack",
-          "cards": [
             {
               "show_name": true,
               "show_icon": true,
@@ -6199,11 +6509,6 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev1 7`] = `
                 "action": "none",
               },
             },
-          ],
-        },
-        {
-          "type": "horizontal-stack",
-          "cards": [
             {
               "show_name": true,
               "show_icon": true,
@@ -6322,7 +6627,7 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev1 7`] = `
                   ],
                 },
               },
-              "icon": "",
+              "icon": "mdi:chef-hat",
               "name": "P.Ribs",
               "hold_action": {
                 "action": "none",
@@ -6385,11 +6690,49 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev1 7`] = `
                   ],
                 },
               },
-              "icon": "",
+              "icon": "mdi:chef-hat",
               "hold_action": {
                 "action": "none",
               },
               "name": "Roast",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_0123456789ab_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
             },
           ],
         },
@@ -6404,9 +6747,9 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev1 7`] = `
           "card": {
             "type": "markdown",
             "title": "Johny's Traeger Cook Cycle Steps",
-            "content": "{% set entity = 'number.traeger_0123456789ab_cook_cycle'%}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
+            "content": "{% set entity = 'number.traeger_0123456789ab_cook_cycle'%}{% if states[entity] is not none %}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
 
-{% endif %}{% endfor %}",
+{% endif %}{% endfor %}{% endif %}",
           },
         },
       ],
@@ -6953,7 +7296,9 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev2 7`] = `
       "type": "vertical-stack",
       "cards": [
         {
-          "type": "horizontal-stack",
+          "type": "grid",
+          "square": false,
+          "columns": 4,
           "cards": [
             {
               "show_name": true,
@@ -7004,6 +7349,25 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev2 7`] = `
                 "service": "traeger.set_custom_cook",
                 "data": {
                   "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_cd0123456789_cook_cycle",
                   "steps": [
                     {
                       "time_set": 15,
@@ -7039,11 +7403,6 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev2 7`] = `
               },
               "icon": "mdi:food-drumstick",
             },
-          ],
-        },
-        {
-          "type": "horizontal-stack",
-          "cards": [
             {
               "show_name": true,
               "show_icon": true,
@@ -7166,11 +7525,6 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev2 7`] = `
                 "action": "none",
               },
             },
-          ],
-        },
-        {
-          "type": "horizontal-stack",
-          "cards": [
             {
               "show_name": true,
               "show_icon": true,
@@ -7289,7 +7643,7 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev2 7`] = `
                   ],
                 },
               },
-              "icon": "",
+              "icon": "mdi:chef-hat",
               "name": "P.Ribs",
               "hold_action": {
                 "action": "none",
@@ -7352,11 +7706,49 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev2 7`] = `
                   ],
                 },
               },
-              "icon": "",
+              "icon": "mdi:chef-hat",
               "hold_action": {
                 "action": "none",
               },
               "name": "Roast",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
+            },
+            {
+              "show_name": true,
+              "show_icon": true,
+              "type": "button",
+              "tap_action": {
+                "action": "call-service",
+                "service": "traeger.set_custom_cook",
+                "data": {
+                  "entity_id": "number.traeger_cd0123456789_cook_cycle",
+                  "steps": [],
+                },
+                "target": {},
+              },
+              "name": "Clear Cycle",
+              "hold_action": {
+                "action": "none",
+              },
+              "icon": "mdi:cancel",
             },
           ],
         },
@@ -7371,9 +7763,9 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev2 7`] = `
           "card": {
             "type": "markdown",
             "title": "JohnysOtherOfflineGrill Cook Cycle Steps",
-            "content": "{% set entity = 'number.traeger_cd0123456789_cook_cycle'%}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
+            "content": "{% set entity = 'number.traeger_cd0123456789_cook_cycle'%}{% if states[entity] is not none %}{% for attr in states[entity].attributes %}{% if '_step' in attr %}{{ attr }} === {{ state_attr(entity, attr) }}
 
-{% endif %}{% endfor %}",
+{% endif %}{% endfor %}{% endif %}",
           },
         },
       ],

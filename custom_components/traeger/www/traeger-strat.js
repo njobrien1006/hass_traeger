@@ -3,7 +3,9 @@ function cooksuggestions(cCycle, devname) {
     type: "vertical-stack",
     cards: [
       {
-        type: "horizontal-stack",
+        type: "grid",
+        square: false,
+        columns: 4,
         cards: [
           {
             show_name: true,
@@ -11,12 +13,18 @@ function cooksuggestions(cCycle, devname) {
             type: "button",
             name: "Step 1",
             icon: "mdi:chef-hat",
-            hold_action: { action: "none" },
+            hold_action: {
+              action: "none",
+            },
             tap_action: {
               action: "call-service",
               service: "number.set_value",
-              service_data: { value: "1" },
-              target: { entity_id: cCycle },
+              service_data: {
+                value: "1",
+              },
+              target: {
+                entity_id: cCycle,
+              },
             },
           },
           {
@@ -25,12 +33,18 @@ function cooksuggestions(cCycle, devname) {
             type: "button",
             name: "Step 0",
             icon: "mdi:cancel",
-            hold_action: { action: "none" },
+            hold_action: {
+              action: "none",
+            },
             tap_action: {
               action: "call-service",
               service: "number.set_value",
-              service_data: { value: "0" },
-              target: { entity_id: cCycle },
+              service_data: {
+                value: "0",
+              },
+              target: {
+                entity_id: cCycle,
+              },
             },
           },
           {
@@ -42,26 +56,60 @@ function cooksuggestions(cCycle, devname) {
               service: "traeger.set_custom_cook",
               data: {
                 entity_id: cCycle,
+                steps: [],
+              },
+              target: {},
+            },
+            name: "Clear Cycle",
+            hold_action: {
+              action: "none",
+            },
+            icon: "mdi:cancel",
+          },
+          {
+            show_name: true,
+            show_icon: true,
+            type: "button",
+            tap_action: {
+              action: "call-service",
+              service: "traeger.set_custom_cook",
+              data: {
+                entity_id: cCycle,
                 steps: [
-                  { time_set: 15, set_temp: 225, use_timer: 1 },
-                  { time_set: 30, use_timer: 1 },
-                  { set_temp: 425, act_temp_adv: 400 },
-                  { time_set: 20, use_timer: 1 },
-                  { time_set: 20, use_timer: 1 },
-                  { shutdown: 1 },
+                  {
+                    time_set: 15,
+                    set_temp: 225,
+                    use_timer: 1,
+                  },
+                  {
+                    time_set: 30,
+                    use_timer: 1,
+                  },
+                  {
+                    set_temp: 425,
+                    act_temp_adv: 400,
+                  },
+                  {
+                    time_set: 20,
+                    use_timer: 1,
+                  },
+                  {
+                    time_set: 20,
+                    use_timer: 1,
+                  },
+                  {
+                    shutdown: 1,
+                  },
                 ],
               },
               target: {},
             },
             name: "Chicken",
-            hold_action: { action: "none" },
+            hold_action: {
+              action: "none",
+            },
             icon: "mdi:food-drumstick",
           },
-        ],
-      },
-      {
-        type: "horizontal-stack",
-        cards: [
           {
             show_name: true,
             show_icon: true,
@@ -71,7 +119,12 @@ function cooksuggestions(cCycle, devname) {
               data: {
                 entity_id: cCycle,
                 steps: [
-                  { time_set: 15, smoke: 1, set_temp: 180, use_timer: 1 },
+                  {
+                    time_set: 15,
+                    smoke: 1,
+                    set_temp: 180,
+                    use_timer: 1,
+                  },
                   {
                     probe_set_temp: 210,
                     time_set: 1080,
@@ -84,9 +137,18 @@ function cooksuggestions(cCycle, devname) {
                     max_grill_delta_temp: 230,
                     probe_act_temp_adv: 170,
                   },
-                  { min_delta: 40, max_grill_delta_temp: 250 },
-                  { time_set: 240, set_temp: 210, use_timer: 1 },
-                  { shutdown: 1 },
+                  {
+                    min_delta: 40,
+                    max_grill_delta_temp: 250,
+                  },
+                  {
+                    time_set: 240,
+                    set_temp: 210,
+                    use_timer: 1,
+                  },
+                  {
+                    shutdown: 1,
+                  },
                 ],
               },
               target: {},
@@ -94,7 +156,9 @@ function cooksuggestions(cCycle, devname) {
             },
             name: "Pork Butt",
             icon: "mdi:pig",
-            hold_action: { action: "none" },
+            hold_action: {
+              action: "none",
+            },
           },
           {
             show_name: true,
@@ -106,18 +170,35 @@ function cooksuggestions(cCycle, devname) {
               data: {
                 entity_id: cCycle,
                 steps: [
-                  { set_temp: 425, act_temp_adv: 400 },
-                  { use_timer: 1, time_set: 5 },
-                  { set_temp: 475, use_timer: 1, time_set: 15 },
-                  { time_set: 30, use_timer: 1 },
-                  { shutdown: 1 },
+                  {
+                    set_temp: 425,
+                    act_temp_adv: 400,
+                  },
+                  {
+                    use_timer: 1,
+                    time_set: 5,
+                  },
+                  {
+                    set_temp: 475,
+                    use_timer: 1,
+                    time_set: 15,
+                  },
+                  {
+                    time_set: 30,
+                    use_timer: 1,
+                  },
+                  {
+                    shutdown: 1,
+                  },
                 ],
               },
               target: {},
             },
             icon: "mdi:pizza",
             name: "Pizza",
-            hold_action: { action: "none" },
+            hold_action: {
+              action: "none",
+            },
           },
           {
             show_name: true,
@@ -129,21 +210,28 @@ function cooksuggestions(cCycle, devname) {
               service_data: {
                 entity_id: cCycle,
                 steps: [
-                  { set_temp: 225, act_temp_adv: 220 },
-                  { use_timer: 1, time_set: 15 },
-                  { set_temp: 375, use_timer: 1, time_set: 90 },
+                  {
+                    set_temp: 225,
+                    act_temp_adv: 220,
+                  },
+                  {
+                    use_timer: 1,
+                    time_set: 15,
+                  },
+                  {
+                    set_temp: 375,
+                    use_timer: 1,
+                    time_set: 90,
+                  },
                 ],
               },
             },
             icon: "mdi:pasta",
             name: "F.Lasagna",
-            hold_action: { action: "none" },
+            hold_action: {
+              action: "none",
+            },
           },
-        ],
-      },
-      {
-        type: "horizontal-stack",
-        cards: [
           {
             show_name: true,
             show_icon: true,
@@ -154,16 +242,30 @@ function cooksuggestions(cCycle, devname) {
               service_data: {
                 entity_id: cCycle,
                 steps: [
-                  { set_temp: 425, act_temp_adv: 420 },
-                  { use_timer: 1, time_set: 5 },
-                  { set_temp: 465, act_temp_adv: 460 },
-                  { use_timer: 1, time_set: 5 },
+                  {
+                    set_temp: 425,
+                    act_temp_adv: 420,
+                  },
+                  {
+                    use_timer: 1,
+                    time_set: 5,
+                  },
+                  {
+                    set_temp: 465,
+                    act_temp_adv: 460,
+                  },
+                  {
+                    use_timer: 1,
+                    time_set: 5,
+                  },
                 ],
               },
               target: {},
             },
             icon: "mdi:food-steak",
-            hold_action: { action: "none" },
+            hold_action: {
+              action: "none",
+            },
             name: "Steak",
           },
           {
@@ -176,26 +278,83 @@ function cooksuggestions(cCycle, devname) {
               service_data: {
                 entity_id: cCycle,
                 steps: [
-                  { set_temp: 200, use_timer: 1, time_set: 20, smoke: 1 },
-                  { set_temp: 180, use_timer: 1, time_set: 180 },
-                  { set_temp: 190, use_timer: 1, time_set: 30 },
-                  { set_temp: 195, use_timer: 1, time_set: 30 },
-                  { set_temp: 200, use_timer: 1, time_set: 30 },
-                  { set_temp: 205, use_timer: 1, time_set: 20 },
-                  { set_temp: 210, use_timer: 1, time_set: 20 },
-                  { set_temp: 215, use_timer: 1, time_set: 20 },
-                  { set_temp: 220, use_timer: 1, time_set: 20 },
-                  { set_temp: 225, use_timer: 1, time_set: 15 },
-                  { set_temp: 230, use_timer: 1, time_set: 15 },
-                  { set_temp: 235, use_timer: 1, time_set: 15 },
-                  { set_temp: 240, use_timer: 1, time_set: 120 },
-                  { shutdown: 1 },
+                  {
+                    set_temp: 200,
+                    use_timer: 1,
+                    time_set: 20,
+                    smoke: 1,
+                  },
+                  {
+                    set_temp: 180,
+                    use_timer: 1,
+                    time_set: 180,
+                  },
+                  {
+                    set_temp: 190,
+                    use_timer: 1,
+                    time_set: 30,
+                  },
+                  {
+                    set_temp: 195,
+                    use_timer: 1,
+                    time_set: 30,
+                  },
+                  {
+                    set_temp: 200,
+                    use_timer: 1,
+                    time_set: 30,
+                  },
+                  {
+                    set_temp: 205,
+                    use_timer: 1,
+                    time_set: 20,
+                  },
+                  {
+                    set_temp: 210,
+                    use_timer: 1,
+                    time_set: 20,
+                  },
+                  {
+                    set_temp: 215,
+                    use_timer: 1,
+                    time_set: 20,
+                  },
+                  {
+                    set_temp: 220,
+                    use_timer: 1,
+                    time_set: 20,
+                  },
+                  {
+                    set_temp: 225,
+                    use_timer: 1,
+                    time_set: 15,
+                  },
+                  {
+                    set_temp: 230,
+                    use_timer: 1,
+                    time_set: 15,
+                  },
+                  {
+                    set_temp: 235,
+                    use_timer: 1,
+                    time_set: 15,
+                  },
+                  {
+                    set_temp: 240,
+                    use_timer: 1,
+                    time_set: 120,
+                  },
+                  {
+                    shutdown: 1,
+                  },
                 ],
               },
             },
-            icon: "",
+            icon: "mdi:chef-hat",
             name: "P.Ribs",
-            hold_action: { action: "none" },
+            hold_action: {
+              action: "none",
+            },
           },
           {
             show_name: true,
@@ -213,20 +372,90 @@ function cooksuggestions(cCycle, devname) {
                     use_timer: 1,
                     time_set: 240,
                   },
-                  { set_temp: 200, use_timer: 1, time_set: 30 },
-                  { set_temp: 205, use_timer: 1, time_set: 30 },
-                  { set_temp: 210, use_timer: 1, time_set: 30 },
-                  { set_temp: 215, use_timer: 1, time_set: 30 },
-                  { set_temp: 220, use_timer: 1, time_set: 30 },
-                  { set_temp: 225, use_timer: 1, time_set: 30 },
-                  { set_temp: 230, use_timer: 1, time_set: 120 },
-                  { shutdown: 1 },
+                  {
+                    set_temp: 200,
+                    use_timer: 1,
+                    time_set: 30,
+                  },
+                  {
+                    set_temp: 205,
+                    use_timer: 1,
+                    time_set: 30,
+                  },
+                  {
+                    set_temp: 210,
+                    use_timer: 1,
+                    time_set: 30,
+                  },
+                  {
+                    set_temp: 215,
+                    use_timer: 1,
+                    time_set: 30,
+                  },
+                  {
+                    set_temp: 220,
+                    use_timer: 1,
+                    time_set: 30,
+                  },
+                  {
+                    set_temp: 225,
+                    use_timer: 1,
+                    time_set: 30,
+                  },
+                  {
+                    set_temp: 230,
+                    use_timer: 1,
+                    time_set: 120,
+                  },
+                  {
+                    shutdown: 1,
+                  },
                 ],
               },
             },
-            icon: "",
-            hold_action: { action: "none" },
+            icon: "mdi:chef-hat",
+            hold_action: {
+              action: "none",
+            },
             name: "Roast",
+          },
+          {
+            show_name: true,
+            show_icon: true,
+            type: "button",
+            tap_action: {
+              action: "call-service",
+              service: "traeger.set_custom_cook",
+              data: {
+                entity_id: cCycle,
+                steps: [],
+              },
+              target: {},
+            },
+            name: "Clear Cycle",
+            hold_action: {
+              action: "none",
+            },
+            icon: "mdi:cancel",
+          },
+          {
+            show_name: true,
+            show_icon: true,
+            type: "button",
+            tap_action: {
+              action: "call-service",
+              service: "traeger.set_custom_cook",
+              data: {
+                entity_id: cCycle,
+                steps: [],
+              },
+              target: {},
+            },
+            name: "Clear Cycle",
+            hold_action: {
+              action: "none",
+            },
+            icon: "mdi:cancel",
           },
         ],
       },
@@ -241,16 +470,18 @@ function cooksuggestions(cCycle, devname) {
             "{% set entity = '" +
             cCycle +
             "'%}" +
+            "{% if states[entity] is not none %}" +
             "{% for attr in states[entity].attributes %}" +
             "{% if '_step' in attr %}" +
             "{{ attr }} === {{ state_attr(entity, attr) }}\n\n" +
             "{% endif %}" +
-            "{% endfor %}",
+            "{% endfor %}" +
+            "{% endif %}",
         },
       },
     ],
   };
-}
+};
 
 const SCHEMA = [
   {
@@ -258,10 +489,7 @@ const SCHEMA = [
     selector: {
       device: {
         multiple: true,
-        // Optional filters:
         integration: "traeger",
-        // manufacturer: "Philips",
-        // entity: { domain: "light" },
       },
     },
   },
