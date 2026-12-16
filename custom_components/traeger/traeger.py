@@ -336,6 +336,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
                 self.mqtt_client.clientid,
                 self.api["mqtt_clientid"],
             )
+            self.api["mqtt_clientid"] = self.mqtt_client.clientid
             new_data = {
                 **self.entry.data,
                 "mqtt_clientid": self.mqtt_client.clientid,
