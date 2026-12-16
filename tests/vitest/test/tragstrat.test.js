@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { TraegerSStrategy, TraegerDStrategy } from '../../../custom_components/traeger/www/traeger-strat.js';
+import { TraegerSStrategy, TraegerDStrategy, TraegerVStrategy } from '../../../custom_components/traeger/www/traeger-strat.js';
 
 const mockEntities = [
     {
@@ -908,6 +908,20 @@ describe('TraegerDStrategy', () => {
     expect(config.views).toHaveLength(1);
     for (let i = 0; i < config.views.length; ++i) {
       expect(config.views[i]).toMatchSnapshot();
+    }
+  });
+});
+
+describe('TraegerVStrategy', () => {
+  it('Generate a View Strategy All', async () => {
+    const config = await TraegerVStrategy.generate({
+        type: 'custom:traeger-strat',
+    }, mockHass);
+
+    console.log('Generated config views length: ', config.cards.length);
+    expect(config.cards).toHaveLength(15);
+    for (let i = 0; i < config.cards.length; ++i) {
+      expect(config.cards[i]).toMatchSnapshot();
     }
   });
 });

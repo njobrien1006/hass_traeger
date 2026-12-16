@@ -481,7 +481,7 @@ function cooksuggestions(cCycle, devname) {
       },
     ],
   };
-};
+}
 
 const SCHEMA = [
   {
@@ -493,6 +493,53 @@ const SCHEMA = [
       },
     },
   },
+  {
+    type: "grid",
+    name: "cards",
+    column_min_width: "220px",
+    schema: [
+      {
+        name: "Climate",
+        default: true,
+        selector: { boolean: {} },
+      },
+      {
+        name: "Commands / Sensors",
+        default: true,
+        selector: { boolean: {} },
+      },
+      {
+        name: "Diag Sensors",
+        default: true,
+        selector: { boolean: {} },
+      },
+      {
+        name: "MQTT History",
+        default: true,
+        selector: { boolean: {} },
+      },
+      {
+        name: "Climate History",
+        default: true,
+        selector: { boolean: {} },
+      },
+      {
+        name: "Timer",
+        default: true,
+        selector: { boolean: {} },
+      },
+      {
+        name: "HA Cook Cycle",
+        default: true,
+        selector: { boolean: {} },
+      },
+      {
+        name: "Hist Full Width",
+        default: false,
+        selector: { boolean: {} },
+      },
+    ],
+  },
 ];
 
 class TraegerStratEditor extends HTMLElement {
@@ -503,6 +550,7 @@ class TraegerStratEditor extends HTMLElement {
 
   setConfig(config) {
     this._config = { devices: [], ...config };
+    this._config = { cards: [], ...config };
     this._render();
   }
 
@@ -544,19 +592,12 @@ export class TraegerVStrategy {
     var histcards = [];
     var thistcards = [];
 
-    const [entities, devices] = await Promise.all([
-      hass.callWS({ type: "config/entity_registry/list" }),
-      hass.callWS({ type: "config/device_registry/list" }),
-    ]);
-
-    let traegerdevices = devices.filter(
-      (item) => item.manufacturer === "Traeger",
-    );
+    const [tdevices, tentities] = await getTragEntries(hass);
 
     let traegerentities = [];
-    for (let ii = 0; ii < traegerdevices.length; ++ii) {
-      traegerentities = entities.filter(
-        (item) => item.device_id === traegerdevices[ii].id,
+    for (let ii = 0; ii < tdevices.length; ++ii) {
+      traegerentities = tentities.filter(
+        (item) => item.device_id === tdevices[ii].id,
       );
 
       //Pluck Clim Entities
@@ -595,7 +636,7 @@ export class TraegerVStrategy {
         all_cards.push({
           type: "entities",
           entities: notdiagcards,
-          title: traegerdevices[ii].name + " Commands / Sensors",
+          title: tdevices[ii].name + " Commands / Sensors",
           show_header_toggle: false,
         });
       }
@@ -615,7 +656,7 @@ export class TraegerVStrategy {
         all_cards.push({
           type: "entities",
           entities: diagcards,
-          title: traegerdevices[ii].name + " Diag Sensors",
+          title: tdevices[ii].name + " Diag Sensors",
           show_header_toggle: false,
         });
       }
@@ -637,7 +678,7 @@ export class TraegerVStrategy {
           type: "history-graph",
           entities: histcards,
           refresh_interval: 0.1,
-          title: traegerdevices[ii].name + " MQTT History",
+          title: tdevices[ii].name + " MQTT History",
           hours_to_show: 1,
         });
       }
@@ -662,7 +703,7 @@ export class TraegerVStrategy {
           type: "history-graph",
           entities: thistcards,
           refresh_interval: 0.1,
-          title: traegerdevices[ii].name + " History",
+          title: tdevices[ii].name + " History",
           hours_to_show: 6,
         });
       }
@@ -689,7 +730,7 @@ export class TraegerVStrategy {
           start_time: sTime,
           end_time: eTime,
           display_date: "MM/DD/YY HH:mm:ss",
-          caption: traegerdevices[ii].name + "  Timer",
+          caption: tdevices[ii].name + "  Timer",
           theme: {
             background: "black",
             hands: "orange",
@@ -710,7 +751,7 @@ export class TraegerVStrategy {
       }
       // Push cCycle Entity
       if (cCycle != null) {
-        all_cards.push(cooksuggestions(cCycle, traegerdevices[ii].name));
+        all_cards.push(cooksuggestions(cCycle, tdevices[ii].name));
       }
     }
 
@@ -755,17 +796,11 @@ async function getTragEntries(hass) {
   var tdevices = devices.filter((item) =>
     uniqueCFG.includes(item.config_entry_id),
   );
-  tdevices = tdevices.map(
-    ({
-      config_entry_id,
-      id,
-      name,
-    }) => ({
-      config_entry_id,
-      id,
-      name,
-    }),
-  );
+  tdevices = tdevices.map(({ config_entry_id, id, name }) => ({
+    config_entry_id,
+    id,
+    name,
+  }));
   return [tdevices, tentities];
 }
 
@@ -777,15 +812,23 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
   var histcards = [];
   var thistcards = [];
   var traegerentities = [];
+  var cards = null;
 
   console.log("buildcards", config, dev);
+  if (Object.hasOwn(config, "cards")) {
+    if (config.cards !== null) {
+      if (Object.keys(config.cards).length > 0) {
+        cards = config.cards;
+      }
+    }
+  }
+
   for (let ii = 0; ii < tdevices.length; ++ii) {
     if (
       (config.devices == null ||
         Array.isArray(config.devices) & (config.devices.length === 0) ||
         config.devices.includes(tdevices[ii].id)) &
-        ((dev == "") ||
-      tdevices[ii].id == dev)
+      (dev == "" || tdevices[ii].id == dev)
     ) {
       climcards = [];
       notdiagcards = [];
@@ -801,73 +844,106 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
         prefixTXT = tdevices[ii].name + " ";
       }
 
-      //Pluck Clim Entities
-      for (let i = 0; i < traegerentities.length; ++i) {
-        if (
-          traegerentities[i].disabled_by === null &&
-          traegerentities[i].entity_id.substring(0, 7) === "climate"
-        ) {
-          climcards.push({
-            type: "thermostat",
-            entity: traegerentities[i].entity_id,
-            name: {
-              type: "entity",
-            },
+      if (cards === null || (cards["Climate"] ?? true)) {
+        //Pluck Clim Entities
+        for (let i = 0; i < traegerentities.length; ++i) {
+          if (
+            traegerentities[i].disabled_by === null &&
+            traegerentities[i].entity_id.substring(0, 7) === "climate"
+          ) {
+            climcards.push({
+              type: "thermostat",
+              entity: traegerentities[i].entity_id,
+              name: {
+                type: "entity",
+              },
+            });
+          }
+        }
+        // Push Clim Entities
+        if (climcards.length > 0) {
+          all_cards.push({
+            type: "grid",
+            square: false,
+            cards: climcards,
+            title: prefixTXT + "Climate",
+            columns: 2,
           });
         }
       }
-      // Push Clim Entities
-      if (climcards.length > 0) {
-        all_cards.push({
-          type: "grid",
-          square: false,
-          cards: climcards,
-          title: prefixTXT + "Climate",
-          columns: 2,
-        });
+      if (cards === null || (cards["Commands / Sensors"] ?? true)) {
+        //Pluck NonDiag Entities
+        for (let i = 0; i < traegerentities.length; ++i) {
+          if (
+            traegerentities[i].entity_category != "diagnostic" &&
+            traegerentities[i].disabled_by === null &&
+            traegerentities[i].entity_id.substring(0, 7) != "climate"
+          ) {
+            if (traegerentities[i].entity_id.substring(0, 6) == "switch") {
+              notdiagcards.push({
+                type: "tile",
+                entity: traegerentities[i].entity_id,
+                name: {
+                  type: "entity",
+                },
+                hide_state: true,
+                vertical: false,
+                features: [
+                  {
+                    type: "toggle",
+                  },
+                ],
+                features_position: "inline",
+              });
+            } else if (
+              traegerentities[i].entity_id.substring(0, 6) == "number"
+            ) {
+              notdiagcards.push({
+                type: "tile",
+                entity: traegerentities[i].entity_id,
+                name: {
+                  type: "entity",
+                },
+                hide_state: true,
+                vertical: false,
+                features: [
+                  {
+                    type: "numeric-input",
+                    style: "buttons",
+                  },
+                ],
+                features_position: "inline",
+              });
+            } else {
+              notdiagcards.push({
+                type: "tile",
+                entity: traegerentities[i].entity_id,
+                name: {
+                  type: "entity",
+                },
+              });
+            }
+          }
+        }
+        // Push NonDiag Entities
+        if (notdiagcards.length > 0) {
+          all_cards.push({
+            type: "grid",
+            square: false,
+            cards: notdiagcards,
+            title: prefixTXT + "Commands / Sensors",
+            columns: 2,
+          });
+        }
       }
-      //Pluck NonDiag Entities
-      for (let i = 0; i < traegerentities.length; ++i) {
-        if (
-          traegerentities[i].entity_category != "diagnostic" &&
-          traegerentities[i].disabled_by === null &&
-          traegerentities[i].entity_id.substring(0, 7) != "climate"
-        ) {
-          if (traegerentities[i].entity_id.substring(0, 6) == "switch") {
-            notdiagcards.push({
-              type: "tile",
-              entity: traegerentities[i].entity_id,
-              name: {
-                type: "entity",
-              },
-              hide_state: true,
-              vertical: false,
-              features: [
-                {
-                  type: "toggle",
-                },
-              ],
-              features_position: "inline",
-            });
-          } else if (traegerentities[i].entity_id.substring(0, 6) == "number") {
-            notdiagcards.push({
-              type: "tile",
-              entity: traegerentities[i].entity_id,
-              name: {
-                type: "entity",
-              },
-              hide_state: true,
-              vertical: false,
-              features: [
-                {
-                  type: "numeric-input",
-                  style: "buttons",
-                },
-              ],
-              features_position: "inline",
-            });
-          } else {
-            notdiagcards.push({
+      if (cards === null || (cards["Diag Sensors"] ?? true)) {
+        //Pluck Diag Entities
+        for (let i = 0; i < traegerentities.length; ++i) {
+          if (
+            traegerentities[i].entity_category === "diagnostic" &&
+            traegerentities[i].disabled_by === null
+          ) {
+            diagcards.push({
               type: "tile",
               entity: traegerentities[i].entity_id,
               name: {
@@ -876,167 +952,162 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
             });
           }
         }
-      }
-      // Push NonDiag Entities
-      if (notdiagcards.length > 0) {
-        all_cards.push({
-          type: "grid",
-          square: false,
-          cards: notdiagcards,
-          title: prefixTXT + "Commands / Sensors",
-          columns: 2,
-        });
-      }
-      //Pluck Diag Entities
-      for (let i = 0; i < traegerentities.length; ++i) {
-        if (
-          traegerentities[i].entity_category === "diagnostic" &&
-          traegerentities[i].disabled_by === null
-        ) {
-          diagcards.push({
-            type: "tile",
-            entity: traegerentities[i].entity_id,
-            name: {
-              type: "entity",
-            },
+        // Push Diag Entities
+        if (diagcards.length > 0) {
+          all_cards.push({
+            type: "grid",
+            square: false,
+            cards: diagcards,
+            title: prefixTXT + "Diag Sensors",
+            columns: 2,
           });
         }
       }
-      // Push Diag Entities
-      if (diagcards.length > 0) {
-        all_cards.push({
-          type: "grid",
-          square: false,
-          cards: diagcards,
-          title: prefixTXT + "Diag Sensors",
-          columns: 2,
-        });
-      }
-      //Pluck Hist Entities
-      for (let i = 0; i < traegerentities.length; ++i) {
-        if (
-          traegerentities[i].disabled_by === null &&
-          (traegerentities[i].unique_id.slice(-10) === "stateIndex" ||
-            traegerentities[i].unique_id.slice(-5) === "_time")
-        ) {
-          histcards.push({
-            entity: traegerentities[i].entity_id,
-            name: {
-              type: "entity",
-            },
-          });
-        }
-      }
-      // Push Hist Entities
-      if (histcards.length > 0) {
-        all_cards.push({
-          type: "grid",
-          square: false,
-          cards: [
-            {
-              type: "history-graph",
-              entities: histcards,
-              refresh_interval: 0.1,
-              hours_to_show: 2,
-            },
-          ],
-          title: prefixTXT + "MQTT History",
-          columns: 1,
-        });
-      }
-      //Pluck THist Entities
-      for (let i = 0; i < traegerentities.length; ++i) {
-        if (
-          traegerentities[i].disabled_by === null &&
-          (traegerentities[i].unique_id.slice(-8) === "_climate" ||
-            traegerentities[i].unique_id.slice(-9) === "_probe_p0" ||
-            traegerentities[i].unique_id.slice(-8) === "_ambient" ||
-            traegerentities[i].unique_id.slice(-12) === "_grill_state" ||
-            traegerentities[i].unique_id.slice(-14) === "_heating_state")
-        ) {
-          thistcards.push({
-            entity: traegerentities[i].entity_id,
-            name: {
-              type: "entity",
-            },
-          });
-        }
-      }
-      // Push THist Entities
-      if (thistcards.length > 0) {
-        all_cards.push({
-          type: "grid",
-          square: false,
-          cards: [
-            {
-              type: "history-graph",
-              entities: thistcards,
-              refresh_interval: 0.1,
-              hours_to_show: 6,
-            },
-          ],
-          title: prefixTXT + "History",
-          columns: 1,
-        });
-      }
-      //Pluck Clock Entities
-      for (let i = 0; i < traegerentities.length; ++i) {
-        if (
-          traegerentities[i].disabled_by === null &&
-          traegerentities[i].unique_id.slice(-17) === "_cook_timer_start"
-        ) {
-          var sTime = traegerentities[i].entity_id;
-        }
-        if (
-          traegerentities[i].disabled_by === null &&
-          traegerentities[i].unique_id.slice(-15) === "_cook_timer_end"
-        ) {
-          var eTime = traegerentities[i].entity_id;
-        }
-      }
-      // Push Clock Entities
-      if (sTime != null && eTime != null) {
-        all_cards.push({
-          type: "grid",
-          square: false,
-          cards: [
-            {
-              type: "custom:timer-clock-card",
-              disable_seconds: false,
-              start_time: sTime,
-              end_time: eTime,
-              display_date: "MM/DD/YY HH:mm:ss",
-              theme: {
-                background: "black",
-                hands: "orange",
-                numbers: "white",
-                border: "grey",
+      if (cards === null || (cards["MQTT History"] ?? true)) {
+        //Pluck Hist Entities
+        for (let i = 0; i < traegerentities.length; ++i) {
+          if (
+            traegerentities[i].disabled_by === null &&
+            (traegerentities[i].unique_id.slice(-10) === "stateIndex" ||
+              traegerentities[i].unique_id.slice(-5) === "_time")
+          ) {
+            histcards.push({
+              entity: traegerentities[i].entity_id,
+              name: {
+                type: "entity",
               },
-            },
-          ],
-          title: prefixTXT + "Timer",
-          columns: 1,
-        });
-      }
-
-      //Pluck cCycle Entity
-      for (let i = 0; i < traegerentities.length; ++i) {
-        if (
-          traegerentities[i].disabled_by === null &&
-          traegerentities[i].unique_id.slice(-11) === "_cook_cycle"
-        ) {
-          var cCycle = traegerentities[i].entity_id;
+            });
+          }
+        }
+        // Push Hist Entities
+        if (histcards.length > 0) {
+          all_cards.push({
+            type: "grid",
+            square: false,
+            cards: [
+              {
+                type: "history-graph",
+                entities: histcards,
+                refresh_interval: 0.1,
+                hours_to_show: 2,
+              },
+            ],
+            title: prefixTXT + "MQTT History",
+            columns: 1,
+            ...(cards !== null &&
+              (cards["Hist Full Width"] ?? false) && {
+                grid_options: {
+                  columns: "full",
+                },
+              }),
+          });
         }
       }
-      // Push cCycle Entity
-      if (cCycle != null) {
-        all_cards.push({
-          type: "grid",
-          square: false,
-          cards: [cooksuggestions(cCycle, tdevices[ii].name)],
-          title: prefixTXT + "HA Cook Cycle",
-          columns: 1,
-        });
+      if (cards === null || (cards["Climate History"] ?? true)) {
+        //Pluck THist Entities
+        for (let i = 0; i < traegerentities.length; ++i) {
+          if (
+            traegerentities[i].disabled_by === null &&
+            (traegerentities[i].unique_id.slice(-8) === "_climate" ||
+              traegerentities[i].unique_id.slice(-9) === "_probe_p0" ||
+              traegerentities[i].unique_id.slice(-8) === "_ambient" ||
+              traegerentities[i].unique_id.slice(-12) === "_grill_state" ||
+              traegerentities[i].unique_id.slice(-14) === "_heating_state" ||
+              traegerentities[i].unique_id.includes("probe_state"))
+          ) {
+            thistcards.push({
+              entity: traegerentities[i].entity_id,
+              name: {
+                type: "entity",
+              },
+            });
+          }
+        }
+        // Push THist Entities
+        if (thistcards.length > 0) {
+          all_cards.push({
+            type: "grid",
+            square: false,
+            cards: [
+              {
+                type: "history-graph",
+                entities: thistcards,
+                refresh_interval: 0.1,
+                hours_to_show: 6,
+              },
+            ],
+            title: prefixTXT + "History",
+            columns: 1,
+            ...(cards !== null &&
+              (cards["Hist Full Width"] ?? false) && {
+                grid_options: {
+                  columns: "full",
+                },
+              }),
+          });
+        }
+      }
+      if (cards === null || (cards["Timer"] ?? true)) {
+        //Pluck Clock Entities
+        for (let i = 0; i < traegerentities.length; ++i) {
+          if (
+            traegerentities[i].disabled_by === null &&
+            traegerentities[i].unique_id.slice(-17) === "_cook_timer_start"
+          ) {
+            var sTime = traegerentities[i].entity_id;
+          }
+          if (
+            traegerentities[i].disabled_by === null &&
+            traegerentities[i].unique_id.slice(-15) === "_cook_timer_end"
+          ) {
+            var eTime = traegerentities[i].entity_id;
+          }
+        }
+        // Push Clock Entities
+        if (sTime != null && eTime != null) {
+          all_cards.push({
+            type: "grid",
+            square: false,
+            cards: [
+              {
+                type: "custom:timer-clock-card",
+                disable_seconds: false,
+                start_time: sTime,
+                end_time: eTime,
+                display_date: "MM/DD/YY HH:mm:ss",
+                theme: {
+                  background: "black",
+                  hands: "orange",
+                  numbers: "white",
+                  border: "grey",
+                },
+              },
+            ],
+            title: prefixTXT + "Timer",
+            columns: 1,
+          });
+        }
+      }
+      if (cards === null || (cards["HA Cook Cycle"] ?? true)) {
+        //Pluck cCycle Entity
+        for (let i = 0; i < traegerentities.length; ++i) {
+          if (
+            traegerentities[i].disabled_by === null &&
+            traegerentities[i].unique_id.slice(-11) === "_cook_cycle"
+          ) {
+            var cCycle = traegerentities[i].entity_id;
+          }
+        }
+        // Push cCycle Entity
+        if (cCycle != null) {
+          all_cards.push({
+            type: "grid",
+            square: false,
+            cards: [cooksuggestions(cCycle, tdevices[ii].name)],
+            title: prefixTXT + "HA Cook Cycle",
+            columns: 1,
+          });
+        }
       }
     }
   }
@@ -1049,11 +1120,23 @@ export class TraegerSStrategy {
   }
 
   static getStubConfig(hass) {
-    return { type: "custom:traeger", devices: null };
+    return {
+      type: "custom:traeger",
+      devices: null,
+      cards: {
+        Climate: true,
+        "HA Cook Cycle": true,
+        Timer: true,
+        "Climate History": true,
+        "Commands / Sensors": true,
+        "Diag Sensors": true,
+        "MQTT History": true,
+        "Hist Full Width": false,
+      },
+    };
   }
 
   static async generate(config, hass) {
-
     const [tdevices, tentities] = await getTragEntries(hass);
 
     let cards = await buildcards(config, tdevices, tentities, "", true);
@@ -1081,9 +1164,9 @@ export class TraegerDStrategy {
     let cards = {};
     for (let ii = 0; ii < tdevices.length; ++ii) {
       if (
-        (config.devices == null ||
-          Array.isArray(config.devices) & (config.devices.length === 0) ||
-          config.devices.includes(tdevices[ii].id))
+        config.devices == null ||
+        Array.isArray(config.devices) & (config.devices.length === 0) ||
+        config.devices.includes(tdevices[ii].id)
       ) {
         cards = await buildcards(
           config,
@@ -1105,7 +1188,7 @@ export class TraegerDStrategy {
             },
           ],
         });
-      };
+      }
     }
 
     return {
