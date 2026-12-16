@@ -31,13 +31,10 @@ Platform | Description
 | ------------------------ |
 | ![device][deviceimg]     |
 
-| Grill Climate      | Probe Climate      |
-| ------------------ | ------------------ |
-| ![grill][grillimg] | ![probe][probeimg] |
-
-| Example Lovelace         |
+| Configurable Lovelace Section Strategies |
 | ------------------------ |
-| ![lovelace][lovelaceimg] |
+| ![lovelace section][lovelacesecimg] |
+| ![lovelace section cfg wide][lovelacesecfimg] |
 
 
 ## Installation (HACS)
@@ -66,7 +63,6 @@ Input | Description
 `Mobile_App` | Devices to recieve Live Updates/Activities and notifications
 
 ## Mobile App Notifications & Live Updates/Activities
-Still a work in progress. If any suggestions or ideas, consider discussing [here](https://github.com/njobrien1006/hass_traeger/discussions/115).
 
 See requirements of [Live Updates/Activities][halive].
 
@@ -209,10 +205,9 @@ If you want to contribute to this please read the [Contribution guidelines](CONT
 [hacs]: https://github.com/custom-components/hacs
 [hacsbadge]: https://img.shields.io/badge/HACS-Default-orange.svg?style=flat
 [deviceimg]: https://github.com/njobrien1006/hass_traeger/blob/master/images/device.png?raw=true
-[lovelaceimg]: https://github.com/njobrien1006/hass_traeger/blob/master/images/lovelace.png?raw=true
-[probeimg]: https://github.com/njobrien1006/hass_traeger/blob/master/images/probe.png?raw=true
-[grillimg]: https://github.com/njobrien1006/hass_traeger/blob/master/images/grill.png?raw=true
-[inaction]: https://github.com/njobrien1006/hass_traeger/blob/master/images/CodeSpace_CooksCycle.gif?raw=true
+[lovelacesecimg]: https://github.com/njobrien1006/hass_traeger/blob/master/images/lovelacesection.png?raw=true
+[lovelacesecfimg]: https://github.com/njobrien1006/hass_traeger/blob/master/images/lovelacesectionfull.png?raw=true
+[inaction]: https://github.com/njobrien1006/hass_traeger/blob/master/images/lovelace.gif?raw=true
 [license-shield]: https://img.shields.io/github/license/custom-components/blueprint.svg?style=flat
 [releases-shield]: https://img.shields.io/github/v/release/njobrien1006/hass_traeger.svg?style=flat
 [releases]: https://github.com/njobrien1006/hass_traeger/releases
