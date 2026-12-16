@@ -244,3 +244,5 @@ async def test_assigned_clientid_reused_on_reconnect(
 
     assert traeger_client.mqtt_client.clientid == assigned
     assert mock_config_entry.data["mqtt_clientid"] == assigned
+    # Kept in step with the entry, so a reconnect does not log and save it again.
+    assert traeger_client.api["mqtt_clientid"] == assigned
