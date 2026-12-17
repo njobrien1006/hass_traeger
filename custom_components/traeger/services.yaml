@@ -18,12 +18,12 @@ set_custom_cook:
           smoke: 1                  #S.Smoke if applicable
           act_temp_adv: 170         #Move to next step at this act temp
         - #2 PRE-HEAT....Set timer and use timer to advance. #Probe fire would also advance it.
-          time_set: 900             #Set timer
+          time_set: 15              #Set timer in minutes
           use_timer: 15             #If set we use the timer to progress if set to zero it won't progress on timer.
         - #3 Set Probe Setpoint and Referance timer. Advance on probe_act_temp_adv (since it is lower than probe setpoint Step #2).
           # `min_delta` AND `max_grill_delta_temp` can be used to increase grill temp within the step.
           probe_set_temp: 205       #Probe Temp
-          time_set: 1080            #Set timer in SECONDS but no `use_timer` so this is ref. only.
+          time_set: 1080            #Set timer in minutes but no `use_timer` so this is ref. only.
           min_delta: 30             #Min Delta that the Grill temp will stay at in relation to probe.
           max_grill_delta_temp: 225 #Required for min_delta
           probe_act_temp_adv: 160   #adv the step on probe act temp

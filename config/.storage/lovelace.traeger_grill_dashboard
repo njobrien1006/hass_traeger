@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.traeger_grill_dashboard",
+  "data": {
+    "config": {
+      "strategy": {
+        "cards": {
+          "Climate": true
+        },
+        "type": "custom:traeger",
+        "devices": []
+      }
+    }
+  }
+}

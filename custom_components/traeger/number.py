@@ -181,6 +181,9 @@ class CookCycNumberEntity(NumberEntity, TraegerBaseEntity):
             # In step change
             if "min_delta" in curstep and "max_grill_delta_temp" in curstep:
                 self.in_step_change(curstep)
+            if self.num_value > len(self.cook_cycle):
+                _LOGGER.info("Cook Cycle finished its last step. Revert to 0.")
+                self.num_value = 0
         ########################################################################
         # Implement next step
         if (

@@ -8,7 +8,6 @@ Please see the LICENSE file that should have been included as part of this packa
 """
 
 import asyncio
-import base64
 import json
 import logging
 import random
@@ -16,7 +15,6 @@ import socket
 import ssl
 import time
 import urllib
-import uuid
 
 import aiohttp
 import async_timeout
@@ -54,6 +52,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             "mqtt_url_expires": cfgdata.get("mqtt_url_expires", 0),
             "mqtt_url_time": cfgdata.get("mqtt_url_time", 0),
             "mqtt_url": cfgdata.get("mqtt_url", ""),
+            "mqtt_clientid": cfgdata.get("mqtt_clientid", ""),
             "grills": cfgdata.get("grills", []),
             "timeout": 10,
         }
@@ -72,7 +71,8 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
 
         self.grills = [{"thingName": grill} for grill in self.api["grills"]]
         self.mqtt_client = TraegerMQTTClient(self.hass,
-                                             self.sync_grill_callback)
+                                             self.sync_grill_callback,
+                                             self.api["mqtt_clientid"])
         self.entities = {}
         self.notify = dict.fromkeys(cfgdata.get("notify_list",[]))
 
@@ -330,6 +330,20 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
         """Setup the MQTT Client and let HA deal with it."""
         _LOGGER.debug("Connect Client")
         await self.mqtt_client.connect(self.grills, self.api['mqtt_url'])
+        if self.entry and self.mqtt_client.clientid != self.api["mqtt_clientid"]:
+            _LOGGER.info(
+                "Set mqtt clientID: %s != %s",
+                self.mqtt_client.clientid,
+                self.api["mqtt_clientid"],
+            )
+            self.api["mqtt_clientid"] = self.mqtt_client.clientid
+            new_data = {
+                **self.entry.data,
+                "mqtt_clientid": self.mqtt_client.clientid,
+            }
+            self.hass.config_entries.async_update_entry(
+                self.entry, data=new_data,
+            )
 
     async def __await_mqtt_subscribed(self):
         """Wait for the MQTT to be subscribed"""
@@ -439,9 +453,10 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             # Get the new URL first. Keep the current connection if it fails.
             url_ok = await self.refresh_mqtt_url()
             if url_ok and generation == self._generation:
-                if self.mqtt_client.state > 0:
+                if self.mqtt_client.loop_running:
                     await self.mqtt_client.disconnect()
-                await self.__get_mqtt_client()
+                if generation == self._generation:  # kill() may run during disconnect.
+                    await self.__get_mqtt_client()
         elif self.mqtt_client.state == 0 and generation == self._generation:
             await self.__get_mqtt_client()
             url_ok = await self.__await_mqtt_subscribed()
@@ -471,7 +486,9 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             _LOGGER.debug("Task Info: %s TaskCancelled Status: %s",
                           self.loop_task, self.loop_task.cancelled())
             self.loop_task = None
-        if self.mqtt_client.state > 0:
+        # After an unexpected drop, state is 0 but paho's loop thread is still
+        # running and reconnecting. Stop it too.
+        if self.mqtt_client.loop_running:
             _LOGGER.info("Stopping MQTT")
             await self.mqtt_client.disconnect()
             for grill in self.grills:  #Mark the grill(s) disconnected so they report unavail.
@@ -536,8 +553,9 @@ class TraegerMQTTClient:
     """Traeger MQTT Wrapper"""
     #0=Disabled;1=Connecting;2=ConnectFail;3=Connected;4=Subscribing;5=Subscribed;6=Disconnecting
     # pylint: disable=unused-argument,too-many-instance-attributes,too-many-arguments,too-many-positional-arguments
-    def __init__(self, hass, callback):
+    def __init__(self, hass, callback, clientid=""):
         self.state = 0 #Disabled
+        self.loop_running = False  # True from loop_start() until loop_stop().
         self.grills_status = {}
         self.context = None
         self.ssl = True
@@ -549,19 +567,13 @@ class TraegerMQTTClient:
 
         self.grill_callback = callback
 
-        #22 Char Uniq (hopefully) HA ID.
-        clientid = (
-            base64.urlsafe_b64encode(
-                uuid.UUID(self._hass.data.get("core.uuid", uuid.uuid4().hex)).bytes
-            )
-            .rstrip(b"=")
-            .decode("UTF-8")
-        )
-
-        _LOGGER.info("MQTTclientid %s", clientid)
-
+        self.clientid = clientid
+        _LOGGER.info("MQTTclientid %s", self.clientid)
         self.mqtt_client = AsyncMQTTClient(
-            mqtt.CallbackAPIVersion.VERSION2, transport="websockets", client_id=clientid
+            mqtt.CallbackAPIVersion.VERSION2,
+            transport="websockets",
+            protocol=mqtt.MQTTv5,
+            client_id=self.clientid,
         )
         self.mqtt_client.on_connect = self._mqtt_onconnect
         self.mqtt_client.on_connect_fail = self._mqtt_onconnect_fail
@@ -596,7 +608,14 @@ class TraegerMQTTClient:
         self.mqtt_client.connect_async(mqtt_parts.netloc, self.port, keepalive=300)
         _LOGGER.debug("Starting Traeger MQTT Class")
         self.mqtt_client.loop_start()
+        self.loop_running = True
         _LOGGER.debug("Started Traeger MQTT Class")
+        try:
+            async with async_timeout.timeout(5):
+                while self.state not in [3, 4, 5]:  # Wait for mqtt to be connected
+                    await asyncio.sleep(0.1)
+        except TimeoutError as exception:
+            _LOGGER.error("Failed to connect MQTT..continue: %s", exception)
 
     async def disconnect(self) -> None:
         """Call disconnect"""
@@ -613,13 +632,24 @@ class TraegerMQTTClient:
                     await asyncio.sleep(0.1)
         except TimeoutError as exception:
             _LOGGER.error("Failed to disconnect MQTT..continue: %s", exception)
-        self.mqtt_client.loop_stop()
+        if self.loop_running:
+            # loop_stop() joins paho's thread, which can take a second. Keep it
+            # off the event loop.
+            await self._hass.async_add_executor_job(self.mqtt_client.loop_stop)
+            self.loop_running = False
         self.state = 0 #Disabled
 
     def _mqtt_onconnect(self, client, userdata, flags, reason_code, properties):
         """MQTT on_connect"""
         self.state = 3 #Connected
         self.msgcount += 1
+        self.clientid = str(
+            getattr(properties, "AssignedClientIdentifier", self.clientid)
+        ).replace("$GEN/", "")
+        # paho keeps the id it was created with. Give it the assigned id so
+        # reconnects in this session reuse it.
+        client._client_id = self.clientid.encode("utf-8")  # pylint: disable=protected-access
+        _LOGGER.debug("MQTTonConnectclientid %s", self.clientid)
         _LOGGER.debug(
             "OnConnect Callback. Client:%s userdata:%s flags:%s rc:%s prop:%s",
             client,

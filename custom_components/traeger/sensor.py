@@ -466,11 +466,7 @@ class ProbeState(TraegerBaseSensor):
             GRILL_MODE["Cook_Manual"]
         ]
 
-        # Tell the Traeger client to call grill_accessory_update() when it gets an update
-        self.client.set_callback_for_grill(self.grill_id,
-                                           self.grill_accessory_update)
-
-    def grill_accessory_update(self):
+    def grill_update_internal(self):
         """This gets called when the grill has an update. Update state variable"""
         self.grill_refresh_state()
         self.grill_accessory = self.client.get_details_for_accessory(

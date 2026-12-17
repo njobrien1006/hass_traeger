@@ -20,6 +20,12 @@
             "problemMatcher": []
         },
         {
+            "label": "Run vitest",
+            "type": "shell",
+            "command": "cd ./tests/vitest && npm test",
+            "problemMatcher": []
+        },
+        {
             "label": "MQTT Broker CERT",
             "type": "shell",
             "presentation": {

@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "minor_version": 1,
+  "key": "lovelace.traeger_grill_section",
+  "data": {
+    "config": {
+      "views": [
+        {
+          "type": "sections",
+          "sections": [
+            {
+              "strategy": {
+                "type": "custom:traeger",
+                "devices": null
+              },
+              "column_span": 4
+            }
+          ],
+          "title": "Traeger Section",
+          "cards": []
+        },
+        {
+          "type": "sections",
+          "title": "Traeger History Wide",
+          "path": "traeger-history-wide",
+          "sections": [
+            {
+              "strategy": {
+                "cards": {
+                  "Climate": false,
+                  "HA Cook Cycle": false,
+                  "Timer": false,
+                  "Climate History": true,
+                  "Commands / Sensors": false,
+                  "Diag Sensors": false,
+                  "MQTT History": true,
+                  "Hist Full Width": true
+                },
+                "type": "custom:traeger",
+                "devices": null
+              },
+              "column_span": 4
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

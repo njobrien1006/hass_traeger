@@ -46,7 +46,7 @@
             "version": "3.14"
         },
         "ghcr.io/devcontainers-extra/features/apt-packages:1": {
-            "packages": "ffmpeg,libturbojpeg0-dev,libpcap-dev,mosquitto"
+            "packages": "ffmpeg,libturbojpeg0-dev,libpcap-dev,mosquitto,nodejs,npm"
         }
     }
 }
