@@ -60,7 +60,7 @@ Input | Description
 -- | --
 `Username` | Your Traeger Username/Email
 `Password` | Your Traeger Password
-`Mobile_App` | Devices to recieve Live Updates/Activities and notifications
+`Mobile_App` | Devices to receive Live Updates/Activities and notifications (optional)
 
 ## Mobile App Notifications & Live Updates/Activities
 
@@ -148,7 +148,7 @@ Name | Description
 `timer-clock-card` | FrontEnd Timer CountDown Card.
 `traeger-yaml-view` | FrontEnd View Strategy YAML Card.
 `epoch-clock-card` | FrontEnd epoch CountDown Card (Legacy).
-`traeger-strat` | View Strategy JS Module.
+`traeger-strat` | Strategy Module.
 `js-yaml` | Supporting JS Module for JSON->YAML.
 
 
@@ -156,37 +156,34 @@ Name | Description
 
 [Custom strategies](https://developers.home-assistant.io/docs/frontend/custom-ui/custom-strategy/) are available for the integration like this:
 
-View..Section available via the UI:
+1. View..Section available via the UI:
 ![secstrat][secstratimg]
 
-Dashboard..Views available via the UI:
+2. Dashboard..Views available via the UI:
 ![dashstrat][dashstratimg]
 
-Full Lovelace `Raw configuration editor`
-```yaml
-  - max_columns: 4
-    title: Grill
+3. View..Masonry<sup>1</sup>..Full Lovelace `Raw configuration editor`
+    ```yaml
+      - max_columns: 4
+        title: Grill
+        path: grill
+        icon: mdi:grill
+        strategy:
+          type: custom:traeger-strat
+        cards: []
+    ```
+
+4. View..Masonry<sup>1</sup>..SingleViewEdit `Edit in YAML` addtion
+    ```yaml
+    type: masonry
     path: grill
-    icon: mdi:grill-outline
+    title: Grill
+    icon: mdi:grill
     strategy:
       type: custom:traeger-strat
-    cards: []
-```
+    ```
 
-View `Edit in YAML` addtion
-```yaml
-type: masonry
-path: grillyyy
-title: grillyyy
-icon: mdi:grill-outline
-strategy:
-  type: custom:traeger-strat
-```
-
-Note that the strategy can only be removed or modified in the Full Lovelace `Raw configuration editor`.
-
-As part of the strategy, it also has a custom card that displays the YAML if you would like customize.
-
+Note<sup>1</sup>: View..Masonry strategies can only be removed or modified in the Full Lovelace `Raw configuration editor`. Continued support will be focused on dashboards and sections strategies as it is the default HA approach and offers UI approach.
 
 ## Configuration is done in the UI
 
@@ -213,5 +210,3 @@ If you want to contribute to this please read the [Contribution guidelines](CONT
 [releases]: https://github.com/njobrien1006/hass_traeger/releases
 [secstratimg]: https://github.com/njobrien1006/hass_traeger/blob/master/images/SectionStrat.png?raw=true
 [dashstratimg]: https://github.com/njobrien1006/hass_traeger/blob/master/images/DashStrat.png?raw=true
-
-
