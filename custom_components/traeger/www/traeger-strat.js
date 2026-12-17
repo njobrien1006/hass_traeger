@@ -604,7 +604,7 @@ export class TraegerVStrategy {
       for (let i = 0; i < traegerentities.length; ++i) {
         if (
           traegerentities[i].disabled_by === null &&
-          traegerentities[i].entity_id.substring(0, 7) === "climate"
+          traegerentities[i].entity_id.startsWith("climate")
         ) {
           climcards.push({
             type: "thermostat",
@@ -624,7 +624,7 @@ export class TraegerVStrategy {
         if (
           traegerentities[i].entity_category != "diagnostic" &&
           traegerentities[i].disabled_by === null &&
-          traegerentities[i].entity_id.substring(0, 7) != "climate"
+          !traegerentities[i].entity_id.startsWith("climate")
         ) {
           notdiagcards.push({
             entity: traegerentities[i].entity_id,
@@ -849,7 +849,7 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
         for (let i = 0; i < traegerentities.length; ++i) {
           if (
             traegerentities[i].disabled_by === null &&
-            traegerentities[i].entity_id.substring(0, 7) === "climate"
+            traegerentities[i].entity_id.startsWith("climate")
           ) {
             climcards.push({
               type: "thermostat",
@@ -877,9 +877,9 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
           if (
             traegerentities[i].entity_category != "diagnostic" &&
             traegerentities[i].disabled_by === null &&
-            traegerentities[i].entity_id.substring(0, 7) != "climate"
+            !traegerentities[i].entity_id.startsWith("climate")
           ) {
-            if (traegerentities[i].entity_id.substring(0, 6) == "switch") {
+            if (traegerentities[i].entity_id.startsWith("switch")) {
               notdiagcards.push({
                 type: "tile",
                 entity: traegerentities[i].entity_id,
@@ -896,7 +896,7 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
                 features_position: "inline",
               });
             } else if (
-              traegerentities[i].entity_id.substring(0, 6) == "number"
+              traegerentities[i].entity_id.startsWith("number")
             ) {
               notdiagcards.push({
                 type: "tile",
