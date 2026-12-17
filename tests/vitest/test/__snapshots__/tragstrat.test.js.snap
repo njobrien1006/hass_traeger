@@ -1425,6 +1425,30 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy All Devices 2`] = `
                   },
                 },
                 {
+                  "entity": "climate.cd0123456789_probe_probe0",
+                  "name": {
+                    "type": "entity",
+                  },
+                },
+                {
+                  "entity": "climate.cd0123456789_probe_probe1",
+                  "name": {
+                    "type": "entity",
+                  },
+                },
+                {
+                  "entity": "climate.cd0123456789_probe_12charid1",
+                  "name": {
+                    "type": "entity",
+                  },
+                },
+                {
+                  "entity": "climate.cd0123456789_probe_12charid2",
+                  "name": {
+                    "type": "entity",
+                  },
+                },
+                {
                   "entity": "sensor.cd0123456789_probe_state_p0",
                   "name": {
                     "type": "entity",
@@ -3396,6 +3420,30 @@ exports[`TraegerDStrategy > Generate a Dashboard Strategy Dev2 1`] = `
                 },
                 {
                   "entity": "climate.cd0123456789_probe_p0",
+                  "name": {
+                    "type": "entity",
+                  },
+                },
+                {
+                  "entity": "climate.cd0123456789_probe_probe0",
+                  "name": {
+                    "type": "entity",
+                  },
+                },
+                {
+                  "entity": "climate.cd0123456789_probe_probe1",
+                  "name": {
+                    "type": "entity",
+                  },
+                },
+                {
+                  "entity": "climate.cd0123456789_probe_12charid1",
+                  "name": {
+                    "type": "entity",
+                  },
+                },
+                {
+                  "entity": "climate.cd0123456789_probe_12charid2",
                   "name": {
                     "type": "entity",
                   },
@@ -5384,6 +5432,30 @@ exports[`TraegerSStrategy > Generate a Section Strategy All Devices 12`] = `
           },
         },
         {
+          "entity": "climate.cd0123456789_probe_probe0",
+          "name": {
+            "type": "entity",
+          },
+        },
+        {
+          "entity": "climate.cd0123456789_probe_probe1",
+          "name": {
+            "type": "entity",
+          },
+        },
+        {
+          "entity": "climate.cd0123456789_probe_12charid1",
+          "name": {
+            "type": "entity",
+          },
+        },
+        {
+          "entity": "climate.cd0123456789_probe_12charid2",
+          "name": {
+            "type": "entity",
+          },
+        },
+        {
           "entity": "sensor.cd0123456789_probe_state_p0",
           "name": {
             "type": "entity",
@@ -7363,6 +7435,30 @@ exports[`TraegerSStrategy > Generate a Section Strategy Dev2 5`] = `
         },
         {
           "entity": "climate.cd0123456789_probe_p0",
+          "name": {
+            "type": "entity",
+          },
+        },
+        {
+          "entity": "climate.cd0123456789_probe_probe0",
+          "name": {
+            "type": "entity",
+          },
+        },
+        {
+          "entity": "climate.cd0123456789_probe_probe1",
+          "name": {
+            "type": "entity",
+          },
+        },
+        {
+          "entity": "climate.cd0123456789_probe_12charid1",
+          "name": {
+            "type": "entity",
+          },
+        },
+        {
+          "entity": "climate.cd0123456789_probe_12charid2",
           "name": {
             "type": "entity",
           },

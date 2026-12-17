@@ -968,8 +968,8 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
         for (let i = 0; i < traegerentities.length; ++i) {
           if (
             traegerentities[i].disabled_by === null &&
-            (traegerentities[i].unique_id.slice(-10) === "stateIndex" ||
-              traegerentities[i].unique_id.slice(-5) === "_time")
+            (traegerentities[i].unique_id.endsWith("stateIndex") ||
+              traegerentities[i].unique_id.endsWith("_time"))
           ) {
             histcards.push({
               entity: traegerentities[i].entity_id,
@@ -1008,11 +1008,12 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
         for (let i = 0; i < traegerentities.length; ++i) {
           if (
             traegerentities[i].disabled_by === null &&
-            (traegerentities[i].unique_id.slice(-8) === "_climate" ||
-              traegerentities[i].unique_id.slice(-9) === "_probe_p0" ||
-              traegerentities[i].unique_id.slice(-8) === "_ambient" ||
-              traegerentities[i].unique_id.slice(-12) === "_grill_state" ||
-              traegerentities[i].unique_id.slice(-14) === "_heating_state" ||
+            (traegerentities[i].unique_id.endsWith("_climate") ||
+              (traegerentities[i].unique_id.includes("_probe_") &&
+                traegerentities[i].entity_id.startsWith("climate")) ||
+              traegerentities[i].unique_id.endsWith("_ambient") ||
+              traegerentities[i].unique_id.endsWith("_grill_state") ||
+              traegerentities[i].unique_id.endsWith("_heating_state") ||
               traegerentities[i].unique_id.includes("probe_state"))
           ) {
             thistcards.push({
