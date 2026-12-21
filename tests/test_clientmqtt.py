@@ -9,8 +9,9 @@ import time
 
 import pytest
 from aiointercept import aiointercept
+from homeassistant.components.mqtt.async_client import AsyncMQTTClient
 from homeassistant.core import HomeAssistant
-from paho.mqtt.client import MQTTMessage
+from paho.mqtt.client import MQTTMessage, _WebsocketWrapper
 from pytest_homeassistant.common import MockConfigEntry
 
 from custom_components.traeger.const import DOMAIN
@@ -133,6 +134,105 @@ def _loop_thread_alive(traeger_client: TraegerTestClient) -> bool:
     thread = traeger_client.mqtt_client.mqtt_client._thread
     return thread is not None and thread.is_alive()
 
+class _PatchPaho:
+    """Override Paho behavior"""
+    # pylint: disable=protected-access,too-many-instance-attributes,too-few-public-methods
+    def __init__(self, paho: AsyncMQTTClient):
+        self.paho = paho
+        self.blockmode = 0
+        self.ratpts = 0
+        self.presp = 0
+        self.droppresp = False
+        self.conackresp = 0
+        self.dropconnack = False
+        self.recon = 0
+        self.droprecon = False
+        self._patch_paho_socket()
+
+    def setall(self, ibool):
+        """Set all drop modes"""
+        self.droppresp = ibool
+        self.dropconnack = ibool
+        self.droprecon = ibool
+
+    def _patch_paho_socket(self) -> None:
+        """Patch paho's socket creation and reconnect to simulate network drops."""
+        sockthrd = threading.Event()
+        self.paho.reconnect_delay_set(min_delay=1, max_delay=2)
+
+        def _create_socket():
+            """Paho's socket def override. Delete unused (only using WSS)"""
+            sockthrd.set()
+            _LOGGER.info("CreateSocket @ %s", time.time())
+            sock = self.paho._create_socket_connection()
+            sock = self.paho._ssl_wrap_socket(sock)
+            sock.settimeout(self.paho._keepalive)
+
+            wswrap = _WebsocketWrapper(
+                socket=sock,
+                host=self.paho._host,
+                port=self.paho._port,
+                is_ssl=self.paho._ssl,
+                path=self.paho._websocket_path,
+                extra_headers=self.paho._websocket_extra_headers,
+            )
+
+            recvsub = wswrap.recv
+            recvthrd = threading.Event()
+
+            def recv(*args, **kwargs) -> bytes:
+                """WebsocketWrapper def override. On ping resp, send server disconnect instead."""
+                recvthrd.set()
+                rtrn = recvsub(*args, **kwargs)
+                _LOGGER.info(
+                    "recv payload: %s, ClientState: %s",
+                    rtrn,
+                    self.paho._state,
+                )
+                if rtrn == bytearray(b'\x00\x00\x06"\x00\n!\x00\x14'):  # Conack
+                    self.conackresp += 1
+                    if self.dropconnack:
+                        _LOGGER.warning("rewrite conack")
+                        return bytes(
+                            bytearray(b"\x03\x00\x88\x00")
+                        )  # Server Unavailable
+                elif rtrn == bytearray(b"\xd0"):  # PRESP
+                    self.presp += 1
+                    if self.droppresp:
+                        _LOGGER.warning("rewrite presp")
+                        return bytes(bytearray(b"\xe0\x01\x8b"))  # Server Requested Disconnect
+                return rtrn
+
+            wswrap.recv = recv
+            return wswrap
+
+        self.paho._create_socket = _create_socket
+
+        reconsub = self.paho.reconnect
+        reconthrd = threading.Event()
+
+        def _reconnect(*args, **kwargs):
+            """Paho's reconnect def override. Raise OSError to get reconnect backoff loop."""
+            reconthrd.set()
+            _LOGGER.info("Reconnect def: %s", time.time())
+            self.recon += 1
+            if self.droprecon:
+                raise OSError("Simulated network drop")
+            return reconsub(*args, **kwargs)
+
+        self.paho.reconnect = _reconnect
+
+        consub = self.paho.connect_async
+        conthrd = threading.Event()
+
+        def connect_async(*args, **kwargs):
+            """Paho's connect_async def override...Override keepalive."""
+            conthrd.set()
+            _LOGGER.info("Connect async def: %s", time.time())
+            kwargs["keepalive"] = 1  # OVerride keepalive to 1 seconds for test
+            return consub(*args, **kwargs)
+
+        self.paho.connect_async = connect_async
 
 @pytest.mark.usefixtures("socket_enabled")
 async def test_kill_after_unexpected_drop(
@@ -157,6 +257,48 @@ async def test_kill_after_unexpected_drop(
     assert not traeger_client.mqtt_client.loop_running
     assert traeger_client.mqtt_client.state == 0
 
+@pytest.mark.usefixtures("socket_enabled")
+async def test_reconnect_after_unexpected_drop(
+    traeger_client: TraegerTestClient,
+    http: aiointercept,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """confirm paho attempts to reconnect after a server disconnection"""
+
+    # Get paho client
+    paho = traeger_client.mqtt_client.mqtt_client
+
+    ptch = _PatchPaho(paho)
+
+    async with asyncio.timeout(15):
+        await client_connect(
+            traeger_client.hass, traeger_client, api_user_self["resp"]["things"]
+        )
+        assert _loop_thread_alive(traeger_client)
+        _LOGGER.info("Connection Good....waiting for drop")
+        while ptch.presp < 1:
+            await asyncio.sleep(0.1)
+        assert traeger_client.mqtt_client.state == 5
+        ptch.setall(True)
+        while ptch.recon <= 2:
+            await asyncio.sleep(0.1)
+        assert traeger_client.mqtt_client.state == 2
+        ptch.setall(False)
+        ptch.presp = 0
+        while ptch.presp < 1:
+            await asyncio.sleep(0.1)
+        assert traeger_client.mqtt_client.state == 5
+
+    assert any(
+        "OnConnectFail Callback. Client:" in record.message
+        for record in caplog.records
+    )
+
+    await traeger_client.kill()
+
+    assert not _loop_thread_alive(traeger_client)
+    assert not traeger_client.mqtt_client.loop_running
+    assert traeger_client.mqtt_client.state == 0
 
 @pytest.mark.usefixtures("socket_enabled")
 async def test_disconnect_when_never_connected(
