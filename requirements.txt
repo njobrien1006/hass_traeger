@@ -3,6 +3,7 @@ async-timeout>=5.0.1
 colorlog>=6.7.0
 coverage-badge>=1.1.2
 homeassistant>=2026.11.0
+habluetooth==9.0.0 #Temp pin https://github.com/home-assistant/core/pull/199287
 pip>=21.0
 pycares>=5.0
 pylint>=4.0.0

@@ -10,6 +10,7 @@ dependencies = [
     "coverage-badge>=1.1.2",
     "gazetteer-matcher==1.1.0",
     "ha-ffmpeg==3.2.2",
+    "habluetooth==9.0.0",
     "hassil==3.13.1",
     "homeassistant>=2026.11.0",
     "mutagen==1.48.1",
