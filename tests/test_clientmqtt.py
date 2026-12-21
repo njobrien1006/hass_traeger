@@ -290,7 +290,7 @@ async def test_reconnect_after_unexpected_drop(
         assert traeger_client.mqtt_client.state == 5
 
     assert any(
-        "OnConnectFail Callback. Client:" in record.message
+        "MQTT Reconnect attempt v1" in record.message
         for record in caplog.records
     )
 
@@ -299,6 +299,128 @@ async def test_reconnect_after_unexpected_drop(
     assert not _loop_thread_alive(traeger_client)
     assert not traeger_client.mqtt_client.loop_running
     assert traeger_client.mqtt_client.state == 0
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_connect_fail_behavior(
+    http: aiointercept,
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """confirm paho attempts to reconnect after a server disconnection"""
+    # pylint: disable=protected-access
+    # Get paho client
+    traeger_client = hass.data[DOMAIN][mock_config_entry.entry_id]
+    paho = traeger_client.mqtt_client.mqtt_client
+    ptch = _PatchPaho(paho)
+    ptch.setall(True)
+
+    traeger_client.mqtt_client.port = MQTTPORT
+    traeger_client.mqtt_client.timeout = 1
+    traeger_client.mqtt_client.maxconfail = 2
+    traeger_client.api["timeout"] = 1
+    await traeger_client.start(0)
+
+    async with asyncio.timeout(15):
+        # Wait for thread
+        while not _loop_thread_alive(traeger_client):
+            await asyncio.sleep(0.1)
+        # Wait for recon
+        while ptch.recon < 1:
+            await asyncio.sleep(0.1)
+        assert traeger_client.mqtt_client.state == 2
+        while _loop_thread_alive(traeger_client):
+            await asyncio.sleep(0.1)
+        # Thread was stopped for MQTT Refresh
+        assert any(
+            "failed...Refresh URL" in record.message for record in caplog.records
+        )
+
+        # Wait for thread
+        while not _loop_thread_alive(traeger_client):
+            await asyncio.sleep(0.1)
+        while _loop_thread_alive(traeger_client):
+            await asyncio.sleep(0.1)
+        # Thread was stopped passed off to next schdl mqtt refresh
+        assert any(
+            "failed...pass to next mqtt refresh" in record.message
+            for record in caplog.records
+        )
+        assert not _loop_thread_alive(traeger_client)
+
+        assert not traeger_client.get_cloudconnect("0123456789ab")
+
+        # Move the scheduele up...
+        traeger_client.api["mqtt_url_expires"] = time.time() + 30
+        traeger_client._Traeger__reschedule(0)
+
+        # Wait for thread
+        while not _loop_thread_alive(traeger_client):
+            await asyncio.sleep(0.1)
+        while _loop_thread_alive(traeger_client):
+            await asyncio.sleep(0.1)
+        # Thread was killed as mqtt is not working
+        assert any("failed...kill" in record.message for record in caplog.records)
+
+        assert (
+            traeger_client.mqtt_client.confail >= traeger_client.mqtt_client.maxconfail
+        )
+
+    assert not _loop_thread_alive(traeger_client)
+    assert not traeger_client.mqtt_client.loop_running
+    assert traeger_client.mqtt_client.state == 0
+
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_connect_fail_retry_behavior(
+    http: aiointercept,
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
+    """confirm paho attempts to reconnect after a server disconnection"""
+    # Get paho client
+    traeger_client = hass.data[DOMAIN][mock_config_entry.entry_id]
+    paho = traeger_client.mqtt_client.mqtt_client
+    ptch = _PatchPaho(paho)
+    ptch.setall(True)
+
+    traeger_client.mqtt_client.port = MQTTPORT
+    traeger_client.mqtt_client.timeout = 1
+    traeger_client.mqtt_client.maxconfail = 2
+    traeger_client.api["timeout"] = 1
+    await traeger_client.start(0)
+
+    async with asyncio.timeout(15):
+        # Wait for thread
+        while not _loop_thread_alive(traeger_client):
+            await asyncio.sleep(0.1)
+        # Wait for recon
+        while ptch.recon < 1:
+            await asyncio.sleep(0.1)
+        assert traeger_client.mqtt_client.state == 2
+        while _loop_thread_alive(traeger_client):
+            await asyncio.sleep(0.1)
+        #Stage to connect
+        ptch.setall(False)
+        # Thread was stopped for MQTT Refresh
+        assert any(
+            "failed...Refresh URL" in record.message for record in caplog.records
+        )
+
+        # Wait for thread
+        while not _loop_thread_alive(traeger_client):
+            await asyncio.sleep(0.1)
+        await asyncio.sleep(1)
+        assert traeger_client.mqtt_client.state == 5
+        assert traeger_client.mqtt_client.confail == 0
+
+    await traeger_client.kill()
+
+    assert not _loop_thread_alive(traeger_client)
+    assert not traeger_client.mqtt_client.loop_running
+    assert traeger_client.mqtt_client.state == 0
+
 
 @pytest.mark.usefixtures("socket_enabled")
 async def test_disconnect_when_never_connected(

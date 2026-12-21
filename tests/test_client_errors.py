@@ -4,7 +4,6 @@ import logging
 import time
 from unittest.mock import MagicMock
 
-import async_timeout
 import pytest
 from aiointercept import aiointercept
 from homeassistant.core import HomeAssistant
@@ -109,20 +108,6 @@ async def test_main_without_grills(
 
     assert traeger_client.apicalls == 0
     assert traeger_client.loop_task is None
-
-
-async def test_await_subscribed_timeout(
-    traeger_client: TraegerTestClient,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """When MQTT never subscribes, the URL is marked expired so main() gets a new one."""
-    real_timeout = async_timeout.timeout
-    monkeypatch.setattr(async_timeout, "timeout", lambda delay: real_timeout(0.2))
-    traeger_client.api["mqtt_url_expires"] = time.time() + 3600
-    assert traeger_client.mqtt_client.state != 5
-
-    assert not await traeger_client._Traeger__await_mqtt_subscribed()
-    assert traeger_client.api["mqtt_url_expires"] <= time.time()
 
 
 # Grill data lookups

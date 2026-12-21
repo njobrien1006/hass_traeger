@@ -72,6 +72,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
         self.grills = [{"thingName": grill} for grill in self.api["grills"]]
         self.mqtt_client = TraegerMQTTClient(self.hass,
                                              self.sync_grill_callback,
+                                             self.sync_mqtt_connect_fail,
                                              self.api["mqtt_clientid"])
         self.entities = {}
         self.notify = dict.fromkeys(cfgdata.get("notify_list",[]))
@@ -248,6 +249,25 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
                 #_LOGGER.debug(f"Print: {callback}")
                 callback()
 
+    def sync_mqtt_connect_fail(self, mode: str):
+        """Handle failed mqtt connection"""
+        asyncio.run_coroutine_threadsafe(self.mqtt_connect_fail(mode), self.hass.loop)
+
+    async def mqtt_connect_fail(self, mode):
+        """Handle failed mqtt connection"""
+        _LOGGER.info("MQTT Connect Failed: %s", mode)
+        match mode:
+            case "RefreshURL":
+                self.api["mqtt_url_expires"] = time.time()
+                await self.disconnect(False)
+                self.__reschedule(
+                    random.uniform(self.api["timeout"], self.api["timeout"] * 2)
+                )
+            case "Wait":
+                await self.disconnect(True)
+            case "Kill":
+                await self.kill()
+
     def sync_grill_get_entity(self, unique_id):
         """Return Entity from fixed UniqueId"""
         return self.entities.get(unique_id, unique_id)
@@ -344,20 +364,6 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             self.hass.config_entries.async_update_entry(
                 self.entry, data=new_data,
             )
-
-    async def __await_mqtt_subscribed(self):
-        """Wait for the MQTT to be subscribed"""
-        _LOGGER.debug("Await Subscribed Client")
-        try:
-            async with async_timeout.timeout(5):
-                while self.mqtt_client.state != 5:  # Wait for mqtt to be subscribed
-                    await asyncio.sleep(0.1)
-            _LOGGER.debug("Subscribed Client")
-            return True  # Mqtt went subscribed.
-        except TimeoutError as exception:
-            _LOGGER.info("Failed to subscribe in MQTT %s", exception)
-            self.api["mqtt_url_expires"] = time.time()  # ClearURL Expiration
-            return False  # Trigger a MQTT URL refresh.
 
     def get_mqtt_msg_for_grill(self, thingname):
         """Get specifics of status"""
@@ -459,7 +465,6 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
                     await self.__get_mqtt_client()
         elif self.mqtt_client.state == 0 and generation == self._generation:
             await self.__get_mqtt_client()
-            url_ok = await self.__await_mqtt_subscribed()
         if url_ok:
             self.main_failures = 0
             delay = max(self.__mqtt_url_remaining(), self.min_dly)
@@ -489,8 +494,15 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
         # After an unexpected drop, state is 0 but paho's loop thread is still
         # running and reconnecting. Stop it too.
         if self.mqtt_client.loop_running:
-            _LOGGER.info("Stopping MQTT")
-            await self.mqtt_client.disconnect()
+            await self.disconnect()
+        else:
+            _LOGGER.info("Client Was not Connected?")
+
+    async def disconnect(self, markunavail = True):
+        """Client Disconnect with optional mark unavail"""
+        _LOGGER.info("Stopping MQTT")
+        await self.mqtt_client.disconnect()
+        if markunavail:
             for grill in self.grills:  #Mark the grill(s) disconnected so they report unavail.
                 grill_id = grill[
                     "thingName"]  #Also hit the callbacks to update HA
@@ -498,8 +510,6 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
                     self.mqtt_client.grills_status[grill_id]["status"][
                         "connected"] = False
                     await self.grill_callback(grill_id)
-        else:
-            _LOGGER.info("Client Was not Connected?")
 
     # pylint: disable=dangerous-default-value
     async def api_wrapper(self,
@@ -551,9 +561,9 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
 
 class TraegerMQTTClient:
     """Traeger MQTT Wrapper"""
-    #0=Disabled;1=Connecting;2=ConnectFail;3=Connected;4=Subscribing;5=Subscribed;6=Disconnecting
+    #0=Disabled;1=Connecting;2=ConnectFail;3=Connecte d;4=Subscribing;5=Subscribed;6=Disconnecting
     # pylint: disable=unused-argument,too-many-instance-attributes,too-many-arguments,too-many-positional-arguments
-    def __init__(self, hass, callback, clientid=""):
+    def __init__(self, hass, callback, mqtt_connect_fail=None, clientid=""):
         self.state = 0 #Disabled
         self.loop_running = False  # True from loop_start() until loop_stop().
         self.grills_status = {}
@@ -561,11 +571,15 @@ class TraegerMQTTClient:
         self.ssl = True
         self.port = 443
         self.msgcount = 0
+        self.confail = 0
+        self.maxconfail = 4
+        self.timeout = 5
 
         self._hass = hass
         self._grills = {}
 
         self.grill_callback = callback
+        self.mqtt_connect_fail = mqtt_connect_fail
 
         self.clientid = clientid
         _LOGGER.info("MQTTclientid %s", self.clientid)
@@ -611,11 +625,11 @@ class TraegerMQTTClient:
         self.loop_running = True
         _LOGGER.debug("Started Traeger MQTT Class")
         try:
-            async with async_timeout.timeout(5):
+            async with async_timeout.timeout(self.timeout):
                 while self.state not in [3, 4, 5]:  # Wait for mqtt to be connected
                     await asyncio.sleep(0.1)
         except TimeoutError as exception:
-            _LOGGER.error("Failed to connect MQTT..continue: %s", exception)
+            _LOGGER.warning("Failed to connect MQTT..continue...%s", exception)
 
     async def disconnect(self) -> None:
         """Call disconnect"""
@@ -624,7 +638,7 @@ class TraegerMQTTClient:
         self._hass.async_add_executor_job(self.mqtt_client.disconnect)
         _LOGGER.debug("Added disconnect to executor job (thread)")
         try:
-            async with async_timeout.timeout(5):
+            async with async_timeout.timeout(self.timeout):
                 while (
                     self.state
                     and self.mqtt_client.is_connected()
@@ -643,6 +657,7 @@ class TraegerMQTTClient:
         """MQTT on_connect"""
         self.state = 3 #Connected
         self.msgcount += 1
+        self.confail = 0
         self.clientid = str(
             getattr(properties, "AssignedClientIdentifier", self.clientid)
         ).replace("$GEN/", "")
@@ -668,9 +683,49 @@ class TraegerMQTTClient:
 
     def _mqtt_onconnect_fail(self, client, userdata):
         """MQTT on_connect"""
-        self.state = 2 #ConnectFail
-        _LOGGER.debug("OnConnectFail Callback. Client:%s userdata:%s",
-                      client, userdata)
+        self.state = 2  # ConnectFail
+        self.confail += 1
+        _LOGGER.debug("OnConnectFail Callback. Client:%s userdata:%s", client, userdata)
+        if self.confail < self.maxconfail:
+            _LOGGER.info(
+                "MQTT Reconnect attempt v1 %s/%s failed", self.confail, self.maxconfail
+            )
+        elif self.confail == self.maxconfail:
+            _LOGGER.warning(
+                "MQTT Reconnect attempt v1 %s/%s failed...Refresh URL.",
+                self.confail,
+                self.maxconfail,
+            )
+            if self.mqtt_connect_fail:
+                self.mqtt_connect_fail("RefreshURL")
+        elif self.maxconfail < self.confail < self.maxconfail * 2:
+            _LOGGER.warning(
+                "MQTT Reconnect attempt v2 %s/%s failed",
+                self.confail,
+                self.maxconfail * 2,
+            )
+        elif self.confail == self.maxconfail * 2:
+            _LOGGER.error(
+                "MQTT Reconnect attempt v2 %s/%s failed...pass to next mqtt refresh",
+                self.confail,
+                self.maxconfail * 2,
+            )
+            if self.mqtt_connect_fail:
+                self.mqtt_connect_fail("Wait")
+        elif self.maxconfail * 2 < self.confail < self.maxconfail * 3:
+            _LOGGER.warning(
+                "MQTT Reconnect attempt v3 %s/%s failed",
+                self.confail,
+                self.maxconfail * 3,
+            )
+        else:
+            _LOGGER.error(
+                "MQTT Reconnect attempt v3 %s/%s failed...kill",
+                self.confail,
+                self.maxconfail * 3,
+            )
+            if self.mqtt_connect_fail:
+                self.mqtt_connect_fail("Kill")
 
     def _mqtt_ondisconnect(self, client, userdata, flags, reason_code, properties):
         """MQTT on_undisconnect"""
