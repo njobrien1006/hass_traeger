@@ -1,4 +1,5 @@
 """Sensor platform for Traeger."""
+import logging
 from datetime import UTC, datetime
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity
@@ -6,6 +7,8 @@ from homeassistant.const import EntityCategory, UnitOfTemperature
 
 from .const import DOMAIN, GRILL_MIN_TEMP_C, GRILL_MIN_TEMP_F, GRILL_MODE
 from .entity import TraegerBaseEntity, TraegerGrillMonitor
+
+_LOGGER: logging.Logger = logging.getLogger(__package__)
 
 SENSOR_ENTITIES = {
     "Ambient Temperature": {
@@ -288,6 +291,29 @@ class TraegerFlexSensor(TraegerBaseEntity, SensorEntity):
             rtrn = datetime.fromtimestamp(rtrn, UTC)
         return rtrn
 
+    # Recieve the service command
+    def set_traeger_cook(self, **kwargs):
+        """From Service, call the string command."""
+        if self.value[-1] == "current_cycle":
+            _LOGGER.info("Traeger: %s set_traeger_cook:%s", self.grill_id, kwargs)
+            #32,{slot}{numsteps}{units?}[steps 14 char]
+	        #    {temp}{smoke}{keepwarm}{usetimer}{timeset}{probetemp}
+            if kwargs["mode"] == "Set Slot Recipe":
+                if all(item in kwargs for item in ["slot","steps","name"]):
+                    cmd = f'32,{kwargs["slot"]:01d}{len(kwargs["steps"]):01d}1'
+                    for step in kwargs["steps"]:
+                        cmd = f'{cmd}{int(step.get("set_temp",0)):03d}{1 if step.get("smoke",0) else 0}{1 if step.get("keepwarm",0)else 0}{1 if step.get("usetimer",0) else 0}{int(step.get("time_set",0)):05d}{int(step.get("probe_set_temp",0)):03d}'
+                    cmd = f'{cmd}{kwargs["name"]}'
+                    _LOGGER.debug("Traeger: %s set_traeger_cook:%s", self.grill_id, cmd)
+                    self.client.sync__send_command(self.grill_id, cmd)
+            elif kwargs["mode"] == "Clear Slot Recipe":
+                if "slot" in kwargs:
+                    self.client.sync__send_command(self.grill_id, f"33,{kwargs["slot"]}")
+            elif kwargs["mode"] == "Start Slot Recipe":
+                if "slot" in kwargs:
+                    self.client.sync__send_command(self.grill_id, f"31,{kwargs["slot"]}")
+            elif kwargs["mode"] == "Stop Recipe":
+                self.client.sync__send_command(self.grill_id, "34")
 
 class ValueTemperature(TraegerFlexSensor):
     """Traeger Temperature Value class."""

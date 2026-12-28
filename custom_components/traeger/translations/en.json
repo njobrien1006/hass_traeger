@@ -89,6 +89,28 @@
           "description": "Call Grill Shutdown."
         }
       }
+    },
+    "set_traeger_cook": {
+      "name": "Grill Cook Cycle",
+      "description": "Set Custom Grill Cook Cycle",
+      "fields": {
+        "mode": {
+          "name": "Mode",
+          "description": "Service Call mode"
+        },
+        "steps": {
+          "name": "Steps",
+          "description": "Steps to send grill."
+        },
+        "name": {
+          "name": "Name",
+          "description": "Name of steps"
+        },
+        "slot": {
+          "name": "Slot",
+          "description": "Slot to write"
+        }
+      }
     }
   }
 }

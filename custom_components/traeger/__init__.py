@@ -9,6 +9,7 @@ from pathlib import Path
 
 import voluptuous as vol
 from homeassistant.components.number import DOMAIN as NUMBER_DOMAIN
+from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
 from homeassistant.core import Event, HomeAssistant
@@ -43,6 +44,19 @@ async def async_setup(hass: HomeAssistant, config: ConfigType):  # pylint: disab
         entity_domain=NUMBER_DOMAIN,
         schema={vol.Required("steps", default=dict): list},
         func="set_custom_cook",
+    )
+    service.async_register_platform_entity_service(
+        hass,
+        DOMAIN,
+        "set_traeger_cook",
+        entity_domain=SENSOR_DOMAIN,
+        schema={
+            vol.Optional("mode", default="steps"): cv.string,
+            vol.Optional("steps"): list,
+            vol.Optional("name"): cv.string,
+            vol.Optional("slot"): cv.positive_int,
+        },
+        func="set_traeger_cook",
     )
     return True
 

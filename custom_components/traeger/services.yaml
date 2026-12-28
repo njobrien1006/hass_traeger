@@ -79,3 +79,61 @@ set_custom_cook:
     shutdown:
       required: false
       example: 1
+set_traeger_cook:
+  fields:
+    entity_id:
+      description: "Grill Cook Cycle"
+      example: "'sensor.traeger_abcdefghi123_current_cycle'"
+      name: Entity
+      required: true
+      selector:
+        entity:
+          integration: traeger
+          domain: sensor
+    mode:
+      required: true
+      default: steps
+      selector:
+        select:
+          options:
+            - Set Slot Recipe
+            - Clear Slot Recipe
+            - Start Slot Recipe
+            - Stop Recipe
+    steps:
+      required: false
+      default:
+        - set_temp: 225 #Set grill temp
+          smoke: 1 #S.Smoke flag if applicable
+          keepwarm: 0 #KeepWarm Flag
+          usetimer: 1 #UseTimer Flag
+          time_set: 08100 #Second timer
+          probe_set_temp: 0
+        - set_temp: 375 #Set grill temp
+          smoke: 0 #S.Smoke flag if applicable
+          keepwarm: 0 #KeepWarm Flag
+          usetimer: 0 #UseTimer Flag
+          time_set: 01800 #Second timer
+          probe_set_temp: 155
+        - set_temp: 375 #Set grill temp
+          smoke: 0 #S.Smoke flag if applicable
+          keepwarm: 0 #KeepWarm Flag
+          usetimer: 1 #UseTimer Flag
+          time_set: 00900 #Second timer
+          probe_set_temp: 0
+      selector:
+        object:
+    name:
+      required: false
+      default: BBQ Sweet Pepper
+      selector:
+        text:
+          multiline: false
+    slot:
+      required: false
+      default: 0
+      selector:
+        number:
+          min: 0
+          max: 4
+          mode: box

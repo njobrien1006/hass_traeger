@@ -168,6 +168,18 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             glist.append(grill["thingName"])
         return glist
 
+    def sync__send_command(self, thingname: str, command: str):
+        """Do Grill Command"""
+        if (
+            GRILL_MODE["Igniting"] <=
+            self.get_mqtt_msg_for_grill(thingname).get("status", {}).get("system_status", 0)
+            <= GRILL_MODE["Cook_Custom"]
+        ):
+            asyncio.run_coroutine_threadsafe(self.__send_command(thingname, command),
+                                            self.hass.loop)
+            return "ok"
+        return "wrong grill state"
+
     async def __send_command(self, thingname, command):
         """
         Send Grill Commands to API.
