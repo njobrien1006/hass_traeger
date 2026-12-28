@@ -798,10 +798,12 @@ export const mockDevices = [
         "config_entry_id": "config_entry_id1",
         "id": "device_id1",
         "name": "Johny's Traeger",
+        "serial_number": "0123456789AB",
     },
     {
         "config_entry_id": "config_entry_id2",
         "id": "device_id2",
         "name": "JohnysOtherOfflineGrill",
+        "serial_number": "CD0123456789",
     }
 ]

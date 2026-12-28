@@ -460,24 +460,19 @@ function cooksuggestions(cCycle, devname) {
         ],
       },
       {
-        type: "entity-filter",
-        entities: [cCycle],
-        state_filter: ["on"],
-        card: {
-          type: "markdown",
-          title: devname + " Cook Cycle Steps",
-          content:
-            "{% set entity = '" +
-            cCycle +
-            "'%}" +
-            "{% if states[entity] is not none %}" +
-            "{% for attr in states[entity].attributes %}" +
-            "{% if '_step' in attr %}" +
-            "{{ attr }} === {{ state_attr(entity, attr) }}\n\n" +
-            "{% endif %}" +
-            "{% endfor %}" +
-            "{% endif %}",
-        },
+        type: "markdown",
+        title: devname + " Cook Cycle Steps",
+        content:
+          "{% set entity = '" +
+          cCycle +
+          "'%}" +
+          "{% if states[entity] is not none %}" +
+          "{% for attr in states[entity].attributes %}" +
+          "{% if '_step' in attr %}" +
+          "{{ attr }} === {{ state_attr(entity, attr) }}\n\n" +
+          "{% endif %}" +
+          "{% endfor %}" +
+          "{% endif %}",
       },
     ],
   };
@@ -796,10 +791,11 @@ async function getTragEntries(hass) {
   var tdevices = devices.filter((item) =>
     uniqueCFG.includes(item.config_entry_id),
   );
-  tdevices = tdevices.map(({ config_entry_id, id, name }) => ({
+  tdevices = tdevices.map(({ config_entry_id, id, name, serial_number }) => ({
     config_entry_id,
     id,
     name,
+    serial_number,
   }));
   return [tdevices, tentities];
 }

@@ -54,6 +54,7 @@ class TraegerBaseEntity(Entity):  # pylint: disable=too-many-instance-attributes
             "identifiers": {(DOMAIN, self.grill_id)},
             "name": str(self.grill_mqtt_msg["details"]["friendlyName"]),
             "model": str(self.grill_mqtt_msg["settings"]["device_type_id"]),
+            "serial_number": self.grill_id,
             "sw_version": str(self.grill_mqtt_msg["settings"]["fw_version"]),
             "manufacturer": NAME
         }

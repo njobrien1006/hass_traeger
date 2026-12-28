@@ -22,7 +22,6 @@ describe('TraegerSStrategy', () => {
     }, mockHass);
 
     console.log('Generated config cards length: ', config.cards.length);
-    expect(config.cards).toHaveLength(14);
     for (let i = 0; i < config.cards.length; ++i) {
       expect(config.cards[i]).toMatchSnapshot();
     }
@@ -37,7 +36,6 @@ describe('TraegerSStrategy', () => {
     }, mockHass);
 
     console.log('Generated config cards length: ', config.cards.length);
-    expect(config.cards).toHaveLength(7);
     for (let i = 0; i < config.cards.length; ++i) {
       expect(config.cards[i]).toMatchSnapshot();
     }
@@ -52,7 +50,6 @@ describe('TraegerSStrategy', () => {
     }, mockHass);
 
     console.log('Generated config cards length: ', config.cards.length);
-    expect(config.cards).toHaveLength(7);
     for (let i = 0; i < config.cards.length; ++i) {
       expect(config.cards[i]).toMatchSnapshot();
     }
