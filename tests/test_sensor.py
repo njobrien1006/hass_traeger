@@ -1,5 +1,6 @@
 """Tests for the sensor platform."""
 
+import asyncio
 import logging
 
 import pytest
@@ -199,3 +200,182 @@ async def test_sensor(
     assert entity == snapshot(name="04-not_connected")
 
     await client_disconnect(hass, traeger_client)
+
+@pytest.mark.usefixtures("socket_enabled")
+async def test_traeger_cookcycle(
+    hass: HomeAssistant,
+    mock_config_entry: MockConfigEntry,
+    snapshot: SnapshotAssertion,
+    http: aiointercept,
+) -> None:
+    """Test Cook Cycles"""
+    # pylint: disable=too-many-branches,too-many-statements
+
+    traeger_client = hass.data[DOMAIN][mock_config_entry.entry_id]
+    CallbackAPI(traeger_client, http)
+    await client_connect(hass, traeger_client, api_user_self["resp"]["things"])
+
+    # Get Entity Init Check
+    entity = hass.states.get("sensor.traeger_0123456789ab_current_cycle")
+    # Check Entity
+    assert isinstance(entity, State)
+    assert entity.state == "unavailable"
+    assert entity == snapshot(name="01-init")
+
+    # Put Grill in cook mode so we can expect the switch to be available.
+    mqtt_msg_change = traeger_client.mqtt_client.grills_status["0123456789ab"]
+    mqtt_msg_change["status"]["connected"] = True
+    mqtt_msg_change["status"]["system_status"] = 6
+    await client_publish(hass, traeger_client, mqtt_msg_change)
+
+    # Get Entity Happy Check
+    entity = hass.states.get("sensor.traeger_0123456789ab_current_cycle")
+    # Check Enttity
+    assert isinstance(entity, State)
+    assert entity.state != "unavailable"
+    assert entity == snapshot(name="02-ready")
+
+    # Stop Test Cook Cycle
+    await hass.services.async_call(
+        "traeger",
+        "set_traeger_cook",
+        {
+            "entity_id": "sensor.traeger_0123456789ab_current_cycle",
+            "mode": "Stop Recipe",
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    await asyncio.sleep(0.1)
+
+    entity = hass.states.get("sensor.traeger_0123456789ab_current_cycle")
+    # Check Enttity
+    assert isinstance(entity, State)
+    assert entity.state != "unavailable"
+    assert entity == snapshot(name="03-stop")
+
+    # Clear Test Cook Cycle
+    await hass.services.async_call(
+        "traeger",
+        "set_traeger_cook",
+        {
+            "entity_id": "sensor.traeger_0123456789ab_current_cycle",
+            "mode": "Clear Slot Recipe",
+            "slot": 1,
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    await asyncio.sleep(0.1)
+
+    entity = hass.states.get("sensor.traeger_0123456789ab_current_cycle")
+    # Check Enttity
+    assert isinstance(entity, State)
+    assert entity.state != "unavailable"
+    assert entity == snapshot(name="04-clear")
+
+    # Load Traeger Cook Cycle
+    await hass.services.async_call(
+        "traeger",
+        "set_traeger_cook",
+        {
+            "entity_id": "sensor.traeger_0123456789ab_current_cycle",
+            "mode": "Set Slot Recipe",
+            "name": "CustomRecp",
+            "steps": [
+                {
+                    "set_temp": 225,
+                    "smoke": 1,
+                    "keepwarm": 0,
+                    "usetimer": 1,
+                    "time_set": "08100",
+                    "probe_set_temp": 0,
+                },
+                {
+                    "set_temp": 375,
+                    "smoke": 0,
+                    "keepwarm": 0,
+                    "usetimer": 0,
+                    "time_set": "01800",
+                    "probe_set_temp": 155,
+                },
+                {
+                    "set_temp": 375,
+                    "smoke": 0,
+                    "keepwarm": 0,
+                    "usetimer": 1,
+                    "time_set": "00900",
+                    "probe_set_temp": 0,
+                },
+            ],
+            "slot": 1,
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    await asyncio.sleep(0.1)
+
+    entity = hass.states.get("sensor.traeger_0123456789ab_current_cycle")
+    # Check Enttity
+    assert isinstance(entity, State)
+    assert entity.state != "unavailable"
+    assert entity == snapshot(name="05-set")
+
+    # Start Test Cook Cycle
+    await hass.services.async_call(
+        "traeger",
+        "set_traeger_cook",
+        {
+            "entity_id": "sensor.traeger_0123456789ab_current_cycle",
+            "mode": "Start Slot Recipe",
+            "slot":1,
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    await asyncio.sleep(0.1)
+
+    entity = hass.states.get("sensor.traeger_0123456789ab_current_cycle")
+    # Check Enttity
+    assert isinstance(entity, State)
+    assert entity.state != "unavailable"
+    assert entity == snapshot(name="06-start")
+
+    # Stop Test Cook Cycle
+    await hass.services.async_call(
+        "traeger",
+        "set_traeger_cook",
+        {
+            "entity_id": "sensor.traeger_0123456789ab_current_cycle",
+            "mode": "Stop Recipe",
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    await asyncio.sleep(0.1)
+
+    entity = hass.states.get("sensor.traeger_0123456789ab_current_cycle")
+    # Check Enttity
+    assert isinstance(entity, State)
+    assert entity.state != "unavailable"
+    assert entity == snapshot(name="07-stop")
+
+    # Clear Test Cook Cycle
+    await hass.services.async_call(
+        "traeger",
+        "set_traeger_cook",
+        {
+            "entity_id": "sensor.traeger_0123456789ab_current_cycle",
+            "mode": "Clear Slot Recipe",
+            "slot": 1,
+        },
+        blocking=True,
+    )
+    await hass.async_block_till_done()
+    await asyncio.sleep(0.1)
+
+    entity = hass.states.get("sensor.traeger_0123456789ab_current_cycle")
+    # Check Enttity
+    assert isinstance(entity, State)
+    assert entity.state != "unavailable"
+    assert entity == snapshot(name="08-clear")

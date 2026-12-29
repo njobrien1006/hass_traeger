@@ -1797,7 +1797,7 @@
     dict({
       'device_class': None,
       'entity_id': 'sensor.traeger_0123456789ab_current_cycle',
-      'original_name': '0123456789ab Current Cycle',
+      'original_name': "Johny's Traeger Current Cycle",
       'translation_key': None,
       'unique_id': '0123456789ab_current_cycle',
     }),
@@ -2117,4 +2117,138 @@
       'unique_id': 'cd0123456789_ssid',
     }),
   ])
+# ---
+# name: test_traeger_cookcycle[01-init]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Current Cycle",
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:food',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.traeger_0123456789ab_current_cycle',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': 'unavailable',
+  })
+# ---
+# name: test_traeger_cookcycle[02-ready]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'attribution': '',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Current Cycle",
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:food',
+      'integration': 'traeger',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.traeger_0123456789ab_current_cycle',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0',
+  })
+# ---
+# name: test_traeger_cookcycle[03-stop]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'attribution': '',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Current Cycle",
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:food',
+      'integration': 'traeger',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.traeger_0123456789ab_current_cycle',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0',
+  })
+# ---
+# name: test_traeger_cookcycle[04-clear]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'attribution': '',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Current Cycle",
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:food',
+      'integration': 'traeger',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.traeger_0123456789ab_current_cycle',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0',
+  })
+# ---
+# name: test_traeger_cookcycle[05-set]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'attribution': '',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Current Cycle",
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:food',
+      'integration': 'traeger',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.traeger_0123456789ab_current_cycle',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0',
+  })
+# ---
+# name: test_traeger_cookcycle[06-start]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'attribution': '',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Current Cycle",
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:food',
+      'integration': 'traeger',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.traeger_0123456789ab_current_cycle',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0',
+  })
+# ---
+# name: test_traeger_cookcycle[07-stop]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'attribution': '',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Current Cycle",
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:food',
+      'integration': 'traeger',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.traeger_0123456789ab_current_cycle',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0',
+  })
+# ---
+# name: test_traeger_cookcycle[08-clear]
+  StateSnapshot({
+    'attributes': ReadOnlyDict({
+      'attribution': '',
+      <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Current Cycle",
+      <EntityStateAttribute.ICON: 'icon'>: 'mdi:food',
+      'integration': 'traeger',
+      <EntityStateAttribute.UNIT_OF_MEASUREMENT: 'unit_of_measurement'>: '',
+    }),
+    'context': <ANY>,
+    'entity_id': 'sensor.traeger_0123456789ab_current_cycle',
+    'last_changed': <ANY>,
+    'last_reported': <ANY>,
+    'last_updated': <ANY>,
+    'state': '0',
+  })
 # ---

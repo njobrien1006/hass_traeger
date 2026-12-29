@@ -130,17 +130,53 @@ class CallbackAPI:
             mqtt_msg_change["status"]["smoke"] = 1
         elif kwargs["json"]["command"] == "21":
             mqtt_msg_change["status"]["smoke"] = 0
-        elif kwargs["json"]["command"] == "90":
-            mqtt_msg_change = copy.deepcopy(mqtt_msg)
-            if g_id.lower() != "0123456789ab":
-                mqtt_msg_change["thingName"] = g_id.lower()
-                mqtt_msg_change["details"]["thingName"] = g_id.upper()
-                mqtt_msg_change["details"]["thingNameLower"] = g_id.lower()
-                #Only do acc and fname testing on single grill.
-                mqtt_msg_change["details"]["friendlyName"] = g_id.lower()
-                mqtt_msg_change["status"]["acc"] = []
+        elif cmdsplit[0] == "31" and len(cmdsplit) == 2:
+            mqtt_msg_change["status"]["system_status"] = 7
+        elif cmdsplit[0] == "32" and len(cmdsplit) == 2:
+            #32,{slot}{numsteps}{units?}[steps 14 char]{Name}
+            #    {temp:3}{smoke:1}{keepwarm:1}{usetimer:1}{timeset:5}{probetemp:3}
+            steps = []
+            for i in range(3, int(cmdsplit[1][1:2])*14+3, 14):
+                stp = cmdsplit[1][i:i+14]
+                _LOGGER.warning("stepsplit: %s", stp)
+                steps.append(
+                    {
+                        "set_temp": int(stp[0:3]),
+                        "smoke": int(stp[3]),
+                        "keepwarm": int(stp[4]),
+                        "use_timer": int(stp[5]),
+                        "time_set": int(stp[6:11]),
+                        "probe_set_temp": int(stp[11:14]),
+                        "step_num": len(steps)+1,
+                    },
+                )
+            custstp = {
+                "cycle_name": cmdsplit[1][int(cmdsplit[1][1:2])*14+3:],
+                "num_steps": int(cmdsplit[1][1:2]),
+                "populated": 1,
+                "slot_num": int(cmdsplit[1][0]),
+                "steps": steps
+            }
+            mqtt_msg_change["custom_cook"]["cook_cycles"][int(cmdsplit[1][0])] = custstp
+        elif cmdsplit[0] == "33" and len(cmdsplit) == 2:
+            custcook = []
+            if not mqtt_msg_change["custom_cook"]["cook_cycles"]:
+                custcook = [
+                    {"slot_num": 0, "populated": 0},
+                    {"slot_num": 1, "populated": 0},
+                    {"slot_num": 2, "populated": 0},
+                    {"slot_num": 3, "populated": 0},
+                    {"slot_num": 4, "populated": 0},
+                ]
+            else:
+                custcook = mqtt_msg_change["custom_cook"]["cook_cycles"]
+                custcook[int(cmdsplit[1])] = {"slot_num": int(cmdsplit[1]), "populated": 0}
+            mqtt_msg_change["custom_cook"]["cook_cycles"] = custcook
+        elif kwargs["json"]["command"] == "34":
+            mqtt_msg_change["status"]["system_status"] = 6
         else:
             return CallbackResult(status=404, payload=None)
+        _LOGGER.warning("cmd: %s custcook: %s", cmdsplit[0], mqtt_msg_change["custom_cook"]["cook_cycles"])
         # Publish Change
         self.traeger_client.mqtt_client.mqtt_client.publish(
             f"prod/thing/update/{g_id.lower()}",

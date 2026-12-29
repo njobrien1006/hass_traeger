@@ -47,7 +47,6 @@ SENSOR_ENTITIES = {
         "json_loca": "status;current_cycle",
         "unit": "",
         "icon": "mdi:food",
-        "enabledbydflt": False,
         "entity_category": EntityCategory.DIAGNOSTIC
     },
     "Current Step": {
