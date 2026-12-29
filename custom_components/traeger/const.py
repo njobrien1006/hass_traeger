@@ -33,6 +33,7 @@ DEFAULT_NAME = DOMAIN
 # Grill Modes
 GRILL_MODES = {
     "Offline": 99,
+    "Error": 10,
     "ShuttingDown": 9,
     "CoolingDown": 8,
     "Cook_Custom": 7,
