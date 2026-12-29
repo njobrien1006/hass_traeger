@@ -24,7 +24,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from paho.mqtt import client as mqtt
 
-from .const import USER_AGENT
+from .const import CMD_RATE_LMT, GRILL_MODE, USER_AGENT
 
 _LOGGER: logging.Logger = logging.getLogger(__package__)
 
@@ -67,6 +67,7 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
         self.min_dly = 30
         self.grill_callbacks = {}
         self.apicalls = 0
+        self.cmdhist = {}
 
 
         self.grills = [{"thingName": grill} for grill in self.api["grills"]]
@@ -175,8 +176,12 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             self.get_mqtt_msg_for_grill(thingname).get("status", {}).get("system_status", 0)
             <= GRILL_MODE["Cook_Custom"]
         ):
+            cmd = command.split(",")[0]
+            if cmd in self.cmdhist and self.cmdhist[cmd] + CMD_RATE_LMT.get(cmd,10) >= time.time():
+                return "ratelimit"
             asyncio.run_coroutine_threadsafe(self.__send_command(thingname, command),
                                             self.hass.loop)
+            self.cmdhist[cmd] = time.time()
             return "ok"
         return "wrong grill state"
 

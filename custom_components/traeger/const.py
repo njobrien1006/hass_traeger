@@ -48,6 +48,13 @@ for key, value in GRILL_MODES.items():
     GRILL_MODE[key] = value
     GRILL_MODE[value] = key
 
+#Command Rate Limits
+CMD_RATE_LMT = {
+    "90": 900,
+    "112": 60,
+    "113": 1
+}
+
 # Grill Temps
 # these are the min temps the traeger app would set
 GRILL_MIN_TEMP_C = 75

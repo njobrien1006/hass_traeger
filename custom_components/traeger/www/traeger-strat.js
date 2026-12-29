@@ -1105,6 +1105,17 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
             columns: 1,
           });
         }
+        //Push Subscription Card
+        all_cards.push({
+          type: "grid",
+          cards: [
+            {
+              type: "custom:traeger-sub-card",
+              grill: tdevices[ii].serial_number,
+            },
+          ],
+          columns: 1,
+        });
       }
     }
   }

@@ -5,14 +5,18 @@ For more details about this integration, please refer to
 https://github.com/njobrien1006/hass_traeger
 """
 import logging
+import time
 from pathlib import Path
+from typing import Any
 
+import probatio
 import voluptuous as vol
+from homeassistant.components import websocket_api
 from homeassistant.components.number import DOMAIN as NUMBER_DOMAIN
 from homeassistant.components.sensor import DOMAIN as SENSOR_DOMAIN
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EVENT_HOMEASSISTANT_STOP
-from homeassistant.core import Event, HomeAssistant
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import service
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
@@ -31,6 +35,39 @@ _LOGGER: logging.Logger = logging.getLogger(__package__)
 # Define CONFIG_SCHEMA as config entry only
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
+@websocket_api.websocket_command(
+    {
+        probatio.Required("type"): f"{DOMAIN}/send_command",
+        probatio.Required("grill"): str,
+        probatio.Required("cmd"): str,
+    }
+)
+@callback
+def ws_send_command(
+    hass: HomeAssistant,
+    connection: websocket_api.ActiveConnection,
+    msg: dict[str, Any],
+) -> None:
+    """Return the status of a device."""
+    for entry in hass.data[DOMAIN]:
+        grills = hass.data[DOMAIN][entry].api.get("grills",[])
+        if msg["grill"] in grills:
+            connection.send_result(
+                msg["id"],
+                {
+                    "status": "ok",
+                    "time": time.time(),
+                    "grill": msg["grill"],
+                    "cmd": msg["cmd"],
+                    "resp": hass.data[DOMAIN][entry].sync__send_command(
+                        msg["grill"], msg["cmd"]
+                    ),
+
+                },
+            )
+            return
+    connection.send_error(msg["id"], "not_found", f"{msg["grill"]} not found")
+    return
 
 async def async_setup(hass: HomeAssistant, config: ConfigType):  # pylint: disable=unused-argument
     """
@@ -58,6 +95,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType):  # pylint: disab
         },
         func="set_traeger_cook",
     )
+    websocket_api.async_register_command(hass, ws_send_command)
     return True
 
 
@@ -73,6 +111,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry):
     for name in ("epoch-clock-card.js",
                     "timer-clock-card.js",
                     "traeger-strat.js",
+                    "traeger-sub-card.js",
                     "traeger-yaml-view.js",
                     "js-yaml.min.js"):
         # 1. Serve lovelace card
