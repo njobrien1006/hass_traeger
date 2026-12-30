@@ -169,12 +169,12 @@ class Traeger:  #pylint: disable=too-many-public-methods,too-many-instance-attri
             glist.append(grill["thingName"])
         return glist
 
-    def sync__send_command(self, thingname: str, command: str):
+    def sync__send_command(self, thingname: str, command: str, ifnotcooking=False):
         """Do Grill Command"""
         if (
             GRILL_MODE["Igniting"] <=
             self.get_mqtt_msg_for_grill(thingname).get("status", {}).get("system_status", 0)
-            <= GRILL_MODE["Cook_Custom"]
+            <= GRILL_MODE["Cook_Custom"] or ifnotcooking
         ):
             cmd = command.split(",")[0]
             if cmd in self.cmdhist and self.cmdhist[cmd] + CMD_RATE_LMT.get(cmd,10) >= time.time():

@@ -132,6 +132,7 @@ class CallbackAPI:
             mqtt_msg_change["status"]["smoke"] = 0
         elif cmdsplit[0] == "31" and len(cmdsplit) == 2:
             mqtt_msg_change["status"]["system_status"] = 7
+            mqtt_msg_change["status"]["in_custom"] = 1
             mqtt_msg_change["status"]["current_cycle"] = int(cmdsplit[1])
             mqtt_msg_change["status"]["current_step"] = 1
         elif cmdsplit[0] == "32" and len(cmdsplit) == 2:
@@ -184,6 +185,7 @@ class CallbackAPI:
             mqtt_msg_change["custom_cook"]["cook_cycles"] = custcook
         elif kwargs["json"]["command"] == "34":
             mqtt_msg_change["status"]["system_status"] = 6
+            mqtt_msg_change["status"]["in_custom"] = 0
             mqtt_msg_change["status"]["current_cycle"] = 0
             mqtt_msg_change["status"]["current_step"] = 0
         else:

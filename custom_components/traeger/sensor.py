@@ -309,33 +309,63 @@ class TraegerFlexSensor(TraegerBaseEntity, SensorEntity):
         if self.value[-1] == "current_cycle":
             _LOGGER.info("Traeger: %s set_traeger_cook:%s", self.grill_id, kwargs)
             ret = ""
-            #32,{slot}{numsteps}{units?}[steps 14 char]
-	        #    {temp}{smoke}{keepwarm}{usetimer}{timeset}{probetemp}
+
+            # 32,{slot}{numsteps}{units?}[steps 14 char]
+            #    {temp}{smoke}{keepwarm}{usetimer}{timeset}{probetemp}
             def buildrecp():
-                cmd = f'32,{kwargs["slot"]:01d}{len(kwargs["steps"]):01d}1'
+                cmd = f"32,{kwargs['slot']:01d}{len(kwargs['steps']):01d}1"
                 for step in kwargs["steps"]:
                     cmd = (
-                        f'{cmd}'
-                        f'{int(step.get("set_temp",0)):03d}'
-                        f'{1 if step.get("smoke",0) else 0}'
-                        f'{1 if step.get("keepwarm",0)else 0}'
-                        f'{1 if step.get("use_timer",0) else 0}'
-                        f'{int(step.get("time_set",0)):05d}'
-                        f'{int(step.get("probe_set_temp",0)):03d}'
+                        f"{cmd}"
+                        f"{int(step.get('set_temp', 0)):03d}"
+                        f"{1 if step.get('smoke', 0) else 0}"
+                        f"{1 if step.get('keepwarm', 0) else 0}"
+                        f"{1 if step.get('use_timer', 0) else 0}"
+                        f"{int(step.get('time_set', 0)):05d}"
+                        f"{int(step.get('probe_set_temp', 0)):03d}"
                     )
-                cmd = f'{cmd}{kwargs["name"]}'
+                cmd = f"{cmd}{kwargs['name']}"
                 _LOGGER.debug("Traeger: %s set_traeger_cook:%s", self.grill_id, cmd)
                 return cmd
+
             if kwargs["mode"] == "Set Slot Recipe":
-                if all(item in kwargs for item in ["slot","steps","name"]):
+                if all(item in kwargs for item in ["slot", "steps", "name"]):
                     ret = self.client.sync__send_command(self.grill_id, buildrecp())
             elif kwargs["mode"] == "Clear Slot Recipe":
-                if "slot" in kwargs:
-                    ret = self.client.sync__send_command(self.grill_id, f"33,{kwargs["slot"]}")
+                if (
+                    "slot" in kwargs
+                    and not self.grill_mqtt_msg.get("status", {}).get("in_custom", 1)
+                    and [
+                        slot
+                        for slot in self.grill_mqtt_msg.get("custom_cook", {}).get(
+                            "cook_cycles", []
+                        )
+                        if (
+                            slot.get("slot_num", 0) == int(kwargs["slot"])
+                            and slot.get("populated", 0)
+                        )
+                    ]
+                ):
+                    ret = self.client.sync__send_command(
+                        self.grill_id, f"33,{kwargs['slot']}", True
+                    )
             elif kwargs["mode"] == "Start Slot Recipe":
-                if "slot" in kwargs:
-                    ret = self.client.sync__send_command(self.grill_id, f"31,{kwargs["slot"]}")
-            elif kwargs["mode"] == "Stop Recipe":
+                if "slot" in kwargs and [
+                    slot
+                    for slot in self.grill_mqtt_msg.get("custom_cook", {}).get(
+                        "cook_cycles", []
+                    )
+                    if (
+                        slot.get("slot_num", 0) == int(kwargs["slot"])
+                        and slot.get("populated", 0)
+                    )
+                ]:
+                    ret = self.client.sync__send_command(
+                        self.grill_id, f"31,{kwargs['slot']}"
+                    )
+            elif kwargs["mode"] == "Stop Recipe" and self.grill_mqtt_msg.get(
+                "status", {}
+            ).get("in_custom", 0):
                 ret = self.client.sync__send_command(self.grill_id, "34")
             if ret != "ok":
                 _LOGGER.warning("Service call not OK: %s", ret)
