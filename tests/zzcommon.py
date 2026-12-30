@@ -188,7 +188,6 @@ class CallbackAPI:
             mqtt_msg_change["status"]["current_step"] = 0
         else:
             return CallbackResult(status=404, payload=None)
-        _LOGGER.warning("cmd: %s custcook: %s", cmdsplit[0], mqtt_msg_change["custom_cook"]["cook_cycles"])
         # Publish Change
         self.traeger_client.mqtt_client.mqtt_client.publish(
             f"prod/thing/update/{g_id.lower()}",

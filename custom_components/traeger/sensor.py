@@ -301,24 +301,34 @@ class TraegerFlexSensor(TraegerBaseEntity, SensorEntity):
             attributes = {}
             attributes.update(custom_attributes)
             return attributes
+        return {}
 
     # Recieve the service command
     def set_traeger_cook(self, **kwargs):
         """From Service, call the string command."""
         if self.value[-1] == "current_cycle":
             _LOGGER.info("Traeger: %s set_traeger_cook:%s", self.grill_id, kwargs)
+            ret = ""
             #32,{slot}{numsteps}{units?}[steps 14 char]
 	        #    {temp}{smoke}{keepwarm}{usetimer}{timeset}{probetemp}
             def buildrecp():
-                if all(item in kwargs for item in ["slot","steps","name"]):
-                    cmd = f'32,{kwargs["slot"]:01d}{len(kwargs["steps"]):01d}1'
-                    for step in kwargs["steps"]:
-                        cmd = f'{cmd}{int(step.get("set_temp",0)):03d}{1 if step.get("smoke",0) else 0}{1 if step.get("keepwarm",0)else 0}{1 if step.get("use_timer",0) else 0}{int(step.get("time_set",0)):05d}{int(step.get("probe_set_temp",0)):03d}'
-                    cmd = f'{cmd}{kwargs["name"]}'
-                    _LOGGER.debug("Traeger: %s set_traeger_cook:%s", self.grill_id, cmd)
-                    return cmd
+                cmd = f'32,{kwargs["slot"]:01d}{len(kwargs["steps"]):01d}1'
+                for step in kwargs["steps"]:
+                    cmd = (
+                        f'{cmd}'
+                        f'{int(step.get("set_temp",0)):03d}'
+                        f'{1 if step.get("smoke",0) else 0}'
+                        f'{1 if step.get("keepwarm",0)else 0}'
+                        f'{1 if step.get("use_timer",0) else 0}'
+                        f'{int(step.get("time_set",0)):05d}'
+                        f'{int(step.get("probe_set_temp",0)):03d}'
+                    )
+                cmd = f'{cmd}{kwargs["name"]}'
+                _LOGGER.debug("Traeger: %s set_traeger_cook:%s", self.grill_id, cmd)
+                return cmd
             if kwargs["mode"] == "Set Slot Recipe":
-                ret = self.client.sync__send_command(self.grill_id, buildrecp())
+                if all(item in kwargs for item in ["slot","steps","name"]):
+                    ret = self.client.sync__send_command(self.grill_id, buildrecp())
             elif kwargs["mode"] == "Clear Slot Recipe":
                 if "slot" in kwargs:
                     ret = self.client.sync__send_command(self.grill_id, f"33,{kwargs["slot"]}")
