@@ -9,13 +9,13 @@ class TraegerSubCard extends HTMLElement {
       `;
       this.content = this.querySelector('#output');
       // Fetch immediately on first load
-      this._fetchData('112,60');
+      //this._fetchData('112,60');
     }
   }
 
   connectedCallback() {
     // Poll every 60 seconds (60000 ms)
-    this._interval = setInterval(() => this._fetchData('112,60'), 60000);
+    //this._interval = setInterval(() => this._fetchData('112,60'), 60000);
   }
 
   disconnectedCallback() {
@@ -23,7 +23,7 @@ class TraegerSubCard extends HTMLElement {
     if (this._interval) {
       clearInterval(this._interval);
       this._interval = null;
-      this._fetchData('113');
+      //this._fetchData('113');
     }
   }
 

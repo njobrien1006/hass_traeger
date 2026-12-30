@@ -1,479 +1,598 @@
-function cooksuggestions(cCycle, devname) {
+function ha_tRow(cCycle) {
+  return [
+    {
+      show_name: true,
+      show_icon: true,
+      type: "button",
+      name: "Step 1",
+      icon: "mdi:chef-hat",
+      hold_action: {
+        action: "none",
+      },
+      tap_action: {
+        action: "call-service",
+        service: "number.set_value",
+        service_data: {
+          value: "1",
+        },
+        target: {
+          entity_id: cCycle,
+        },
+      },
+    },
+    {
+      show_name: true,
+      show_icon: true,
+      type: "button",
+      name: "Step 0",
+      icon: "mdi:cancel",
+      hold_action: {
+        action: "none",
+      },
+      tap_action: {
+        action: "call-service",
+        service: "number.set_value",
+        service_data: {
+          value: "0",
+        },
+        target: {
+          entity_id: cCycle,
+        },
+      },
+    },
+    {
+      show_name: true,
+      show_icon: true,
+      type: "button",
+      tap_action: {
+        action: "call-service",
+        service: "traeger.set_custom_cook",
+        data: {
+          entity_id: cCycle,
+          steps: [],
+        },
+        target: {},
+      },
+      name: "Clear Cycle",
+      hold_action: {
+        action: "none",
+      },
+      icon: "mdi:cancel",
+    }
+  ]
+}
+
+const ha_recipes = [
+  {
+    name: "Chicken",
+    icon: "mdi:food-drumstick",
+    steps: [
+      {
+        time_set: 15,
+        set_temp: 225,
+        use_timer: 1,
+      },
+      {
+        time_set: 30,
+        use_timer: 1,
+      },
+      {
+        set_temp: 425,
+        act_temp_adv: 400,
+      },
+      {
+        time_set: 20,
+        use_timer: 1,
+      },
+      {
+        time_set: 20,
+        use_timer: 1,
+      },
+      {
+        shutdown: 1,
+      },
+    ]
+  },
+  {
+    name: "Pork Butt",
+    icon: "mdi:pig",
+    steps: [
+      {
+        time_set: 15,
+        smoke: 1,
+        set_temp: 180,
+        use_timer: 1,
+      },
+      {
+        probe_set_temp: 210,
+        time_set: 1080,
+        min_delta: 30,
+        max_grill_delta_temp: 225,
+        probe_act_temp_adv: 160,
+      },
+      {
+        min_delta: 35,
+        max_grill_delta_temp: 230,
+        probe_act_temp_adv: 170,
+      },
+      {
+        min_delta: 40,
+        max_grill_delta_temp: 250,
+      },
+      {
+        time_set: 240,
+        set_temp: 210,
+        use_timer: 1,
+      },
+      {
+        shutdown: 1,
+      },
+    ]
+  },
+  {
+    icon: "mdi:pizza",
+    name: "Pizza",
+    steps: [
+      {
+        set_temp: 425,
+        act_temp_adv: 400,
+      },
+      {
+        use_timer: 1,
+        time_set: 5,
+      },
+      {
+        set_temp: 475,
+        use_timer: 1,
+        time_set: 15,
+      },
+      {
+        time_set: 30,
+        use_timer: 1,
+      },
+      {
+        shutdown: 1,
+      },
+    ]
+  },
+  {
+    icon: "mdi:pasta",
+    name: "F.Lasagna",
+    steps: [
+      {
+        set_temp: 225,
+        act_temp_adv: 220,
+      },
+      {
+        use_timer: 1,
+        time_set: 15,
+      },
+      {
+        set_temp: 375,
+        use_timer: 1,
+        time_set: 90,
+      },
+    ]
+  },
+  {
+    icon: "mdi:food-steak",
+    name: "Steak",
+    steps: [
+      {
+        set_temp: 425,
+        act_temp_adv: 420,
+      },
+      {
+        use_timer: 1,
+        time_set: 5,
+      },
+      {
+        set_temp: 465,
+        act_temp_adv: 460,
+      },
+      {
+        use_timer: 1,
+        time_set: 5,
+      },
+    ]
+  },
+  {
+    icon: "mdi:chef-hat",
+    name: "P.Ribs",
+    steps: [
+      {
+        set_temp: 200,
+        use_timer: 1,
+        time_set: 20,
+        smoke: 1,
+      },
+      {
+        set_temp: 180,
+        use_timer: 1,
+        time_set: 180,
+      },
+      {
+        set_temp: 190,
+        use_timer: 1,
+        time_set: 30,
+      },
+      {
+        set_temp: 195,
+        use_timer: 1,
+        time_set: 30,
+      },
+      {
+        set_temp: 200,
+        use_timer: 1,
+        time_set: 30,
+      },
+      {
+        set_temp: 205,
+        use_timer: 1,
+        time_set: 20,
+      },
+      {
+        set_temp: 210,
+        use_timer: 1,
+        time_set: 20,
+      },
+      {
+        set_temp: 215,
+        use_timer: 1,
+        time_set: 20,
+      },
+      {
+        set_temp: 220,
+        use_timer: 1,
+        time_set: 20,
+      },
+      {
+        set_temp: 225,
+        use_timer: 1,
+        time_set: 15,
+      },
+      {
+        set_temp: 230,
+        use_timer: 1,
+        time_set: 15,
+      },
+      {
+        set_temp: 235,
+        use_timer: 1,
+        time_set: 15,
+      },
+      {
+        set_temp: 240,
+        use_timer: 1,
+        time_set: 120,
+      },
+      {
+        shutdown: 1,
+      },
+    ]
+  },
+  {
+    icon: "mdi:chef-hat",
+    name: "Roast",
+    steps: [
+      {
+        set_temp: 180,
+        smoke: 1,
+        use_timer: 1,
+        time_set: 240,
+      },
+      {
+        set_temp: 200,
+        use_timer: 1,
+        time_set: 30,
+      },
+      {
+        set_temp: 205,
+        use_timer: 1,
+        time_set: 30,
+      },
+      {
+        set_temp: 210,
+        use_timer: 1,
+        time_set: 30,
+      },
+      {
+        set_temp: 215,
+        use_timer: 1,
+        time_set: 30,
+      },
+      {
+        set_temp: 220,
+        use_timer: 1,
+        time_set: 30,
+      },
+      {
+        set_temp: 225,
+        use_timer: 1,
+        time_set: 30,
+      },
+      {
+        set_temp: 230,
+        use_timer: 1,
+        time_set: 120,
+      },
+      {
+        shutdown: 1,
+      },
+    ]
+  },
+  {
+    name: "Clear Cycle",
+    icon: "mdi:cancel",
+    steps: []
+  },
+  {
+    name: "Clear Cycle",
+    icon: "mdi:cancel",
+    steps: []
+  },
+]
+
+function ha_recp(cCycle, config) {
+  var rtrn = []
+  console.log(config)
+  var recp = config?.["HA Cycle Override"] ?? ha_recipes
+  recp.forEach((item) => {
+    rtrn.push({
+      show_name: true,
+      show_icon: true,
+      name: item.name,
+      icon: item.icon,
+      type: "button",
+      tap_action: {
+        action: "perform-action",
+        perform_action: "traeger.set_custom_cook",
+        data: {
+          entity_id: cCycle,
+          steps: item.steps,
+        },
+      },
+      hold_action: {
+        action: "none",
+      },
+    });
+  });
+  return rtrn
+}
+
+function ha_markdown(cCycle, devname) {
   return {
-    type: "vertical-stack",
+    type: "markdown",
+    title: devname + " Cook Cycle Steps",
+    content:
+      "{% set entity = '" +
+      cCycle +
+      "'%}" +
+      "{% if states[entity] is not none %}" +
+      "{% for attr in states[entity].attributes %}" +
+      "{% if '_step' in attr %}" +
+      "{{ attr }} === {{ state_attr(entity, attr) }}\n\n" +
+      "{% endif %}" +
+      "{% endfor %}" +
+      "{% endif %}",
+  }
+}
+
+function ha_cookcycle(cCycle, devname, config) {
+  return {
+    type: "grid",
+    square: false,
+    columns: 1,
     cards: [
       {
         type: "grid",
         square: false,
         columns: 4,
-        cards: [
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            name: "Step 1",
-            icon: "mdi:chef-hat",
-            hold_action: {
-              action: "none",
-            },
-            tap_action: {
-              action: "call-service",
-              service: "number.set_value",
-              service_data: {
-                value: "1",
-              },
-              target: {
-                entity_id: cCycle,
-              },
-            },
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            name: "Step 0",
-            icon: "mdi:cancel",
-            hold_action: {
-              action: "none",
-            },
-            tap_action: {
-              action: "call-service",
-              service: "number.set_value",
-              service_data: {
-                value: "0",
-              },
-              target: {
-                entity_id: cCycle,
-              },
-            },
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            tap_action: {
-              action: "call-service",
-              service: "traeger.set_custom_cook",
-              data: {
-                entity_id: cCycle,
-                steps: [],
-              },
-              target: {},
-            },
-            name: "Clear Cycle",
-            hold_action: {
-              action: "none",
-            },
-            icon: "mdi:cancel",
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            tap_action: {
-              action: "call-service",
-              service: "traeger.set_custom_cook",
-              data: {
-                entity_id: cCycle,
-                steps: [
-                  {
-                    time_set: 15,
-                    set_temp: 225,
-                    use_timer: 1,
-                  },
-                  {
-                    time_set: 30,
-                    use_timer: 1,
-                  },
-                  {
-                    set_temp: 425,
-                    act_temp_adv: 400,
-                  },
-                  {
-                    time_set: 20,
-                    use_timer: 1,
-                  },
-                  {
-                    time_set: 20,
-                    use_timer: 1,
-                  },
-                  {
-                    shutdown: 1,
-                  },
-                ],
-              },
-              target: {},
-            },
-            name: "Chicken",
-            hold_action: {
-              action: "none",
-            },
-            icon: "mdi:food-drumstick",
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            tap_action: {
-              action: "perform-action",
-              data: {
-                entity_id: cCycle,
-                steps: [
-                  {
-                    time_set: 15,
-                    smoke: 1,
-                    set_temp: 180,
-                    use_timer: 1,
-                  },
-                  {
-                    probe_set_temp: 210,
-                    time_set: 1080,
-                    min_delta: 30,
-                    max_grill_delta_temp: 225,
-                    probe_act_temp_adv: 160,
-                  },
-                  {
-                    min_delta: 35,
-                    max_grill_delta_temp: 230,
-                    probe_act_temp_adv: 170,
-                  },
-                  {
-                    min_delta: 40,
-                    max_grill_delta_temp: 250,
-                  },
-                  {
-                    time_set: 240,
-                    set_temp: 210,
-                    use_timer: 1,
-                  },
-                  {
-                    shutdown: 1,
-                  },
-                ],
-              },
-              target: {},
-              perform_action: "traeger.set_custom_cook",
-            },
-            name: "Pork Butt",
-            icon: "mdi:pig",
-            hold_action: {
-              action: "none",
-            },
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            tap_action: {
-              action: "call-service",
-              service: "traeger.set_custom_cook",
-              data: {
-                entity_id: cCycle,
-                steps: [
-                  {
-                    set_temp: 425,
-                    act_temp_adv: 400,
-                  },
-                  {
-                    use_timer: 1,
-                    time_set: 5,
-                  },
-                  {
-                    set_temp: 475,
-                    use_timer: 1,
-                    time_set: 15,
-                  },
-                  {
-                    time_set: 30,
-                    use_timer: 1,
-                  },
-                  {
-                    shutdown: 1,
-                  },
-                ],
-              },
-              target: {},
-            },
-            icon: "mdi:pizza",
-            name: "Pizza",
-            hold_action: {
-              action: "none",
-            },
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            tap_action: {
-              action: "call-service",
-              service: "traeger.set_custom_cook",
-              service_data: {
-                entity_id: cCycle,
-                steps: [
-                  {
-                    set_temp: 225,
-                    act_temp_adv: 220,
-                  },
-                  {
-                    use_timer: 1,
-                    time_set: 15,
-                  },
-                  {
-                    set_temp: 375,
-                    use_timer: 1,
-                    time_set: 90,
-                  },
-                ],
-              },
-            },
-            icon: "mdi:pasta",
-            name: "F.Lasagna",
-            hold_action: {
-              action: "none",
-            },
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            tap_action: {
-              action: "call-service",
-              service: "traeger.set_custom_cook",
-              service_data: {
-                entity_id: cCycle,
-                steps: [
-                  {
-                    set_temp: 425,
-                    act_temp_adv: 420,
-                  },
-                  {
-                    use_timer: 1,
-                    time_set: 5,
-                  },
-                  {
-                    set_temp: 465,
-                    act_temp_adv: 460,
-                  },
-                  {
-                    use_timer: 1,
-                    time_set: 5,
-                  },
-                ],
-              },
-              target: {},
-            },
-            icon: "mdi:food-steak",
-            hold_action: {
-              action: "none",
-            },
-            name: "Steak",
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            tap_action: {
-              action: "call-service",
-              service: "traeger.set_custom_cook",
-              service_data: {
-                entity_id: cCycle,
-                steps: [
-                  {
-                    set_temp: 200,
-                    use_timer: 1,
-                    time_set: 20,
-                    smoke: 1,
-                  },
-                  {
-                    set_temp: 180,
-                    use_timer: 1,
-                    time_set: 180,
-                  },
-                  {
-                    set_temp: 190,
-                    use_timer: 1,
-                    time_set: 30,
-                  },
-                  {
-                    set_temp: 195,
-                    use_timer: 1,
-                    time_set: 30,
-                  },
-                  {
-                    set_temp: 200,
-                    use_timer: 1,
-                    time_set: 30,
-                  },
-                  {
-                    set_temp: 205,
-                    use_timer: 1,
-                    time_set: 20,
-                  },
-                  {
-                    set_temp: 210,
-                    use_timer: 1,
-                    time_set: 20,
-                  },
-                  {
-                    set_temp: 215,
-                    use_timer: 1,
-                    time_set: 20,
-                  },
-                  {
-                    set_temp: 220,
-                    use_timer: 1,
-                    time_set: 20,
-                  },
-                  {
-                    set_temp: 225,
-                    use_timer: 1,
-                    time_set: 15,
-                  },
-                  {
-                    set_temp: 230,
-                    use_timer: 1,
-                    time_set: 15,
-                  },
-                  {
-                    set_temp: 235,
-                    use_timer: 1,
-                    time_set: 15,
-                  },
-                  {
-                    set_temp: 240,
-                    use_timer: 1,
-                    time_set: 120,
-                  },
-                  {
-                    shutdown: 1,
-                  },
-                ],
-              },
-            },
-            icon: "mdi:chef-hat",
-            name: "P.Ribs",
-            hold_action: {
-              action: "none",
-            },
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            tap_action: {
-              action: "call-service",
-              service: "traeger.set_custom_cook",
-              service_data: {
-                entity_id: cCycle,
-                steps: [
-                  {
-                    set_temp: 180,
-                    smoke: 1,
-                    use_timer: 1,
-                    time_set: 240,
-                  },
-                  {
-                    set_temp: 200,
-                    use_timer: 1,
-                    time_set: 30,
-                  },
-                  {
-                    set_temp: 205,
-                    use_timer: 1,
-                    time_set: 30,
-                  },
-                  {
-                    set_temp: 210,
-                    use_timer: 1,
-                    time_set: 30,
-                  },
-                  {
-                    set_temp: 215,
-                    use_timer: 1,
-                    time_set: 30,
-                  },
-                  {
-                    set_temp: 220,
-                    use_timer: 1,
-                    time_set: 30,
-                  },
-                  {
-                    set_temp: 225,
-                    use_timer: 1,
-                    time_set: 30,
-                  },
-                  {
-                    set_temp: 230,
-                    use_timer: 1,
-                    time_set: 120,
-                  },
-                  {
-                    shutdown: 1,
-                  },
-                ],
-              },
-            },
-            icon: "mdi:chef-hat",
-            hold_action: {
-              action: "none",
-            },
-            name: "Roast",
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            tap_action: {
-              action: "call-service",
-              service: "traeger.set_custom_cook",
-              data: {
-                entity_id: cCycle,
-                steps: [],
-              },
-              target: {},
-            },
-            name: "Clear Cycle",
-            hold_action: {
-              action: "none",
-            },
-            icon: "mdi:cancel",
-          },
-          {
-            show_name: true,
-            show_icon: true,
-            type: "button",
-            tap_action: {
-              action: "call-service",
-              service: "traeger.set_custom_cook",
-              data: {
-                entity_id: cCycle,
-                steps: [],
-              },
-              target: {},
-            },
-            name: "Clear Cycle",
-            hold_action: {
-              action: "none",
-            },
-            icon: "mdi:cancel",
-          },
-        ],
+        cards: [...ha_tRow(cCycle), ...ha_recp(cCycle, config)],
+      },
+      ha_markdown(cCycle, devname)
+    ],
+  };
+}
+
+function traeger_tRow(cCycle, slot) {
+  return [
+    {
+      show_name: true,
+      show_icon: true,
+      type: "button",
+      name: "Start Slot",
+      icon: "mdi:play",
+      hold_action: {
+        action: "none",
+      },
+      tap_action: {
+        action: "perform-action",
+        perform_action: "traeger.set_traeger_cook",
+        data: {
+          mode: "Start Slot Recipe",
+          slot: slot,
+          entity_id: cCycle
+        },
+      },
+    },
+    {
+      show_name: true,
+      show_icon: true,
+      type: "button",
+      name: "Stop Custom",
+      icon: "mdi:stop",
+      hold_action: {
+        action: "none",
+      },
+      tap_action: {
+        action: "perform-action",
+        perform_action: "traeger.set_traeger_cook",
+        data: {
+          mode: "Stop Recipe",
+          entity_id: cCycle
+        },
+      },
+    },
+    {
+      show_name: true,
+      show_icon: true,
+      type: "button",
+      name: "Clear Slot",
+      icon: "mdi:close-outline",
+      hold_action: {
+        action: "none",
+      },
+      tap_action: {
+        action: "perform-action",
+        perform_action: "traeger.set_traeger_cook",
+        data: {
+          mode: "Clear Slot Recipe",
+          slot: slot,
+          entity_id: cCycle
+        },
+      },
+    }
+  ]
+}
+
+
+const traeger_recipes = [
+  {
+    name: "BBQ Sweet Pepper",
+    icon: "mdi:chili-mild",
+    steps: [
+      {
+        keepwarm: 0,
+        probe_set_temp: 0,
+        set_temp: 225,
+        smoke: 1,
+        time_set: 8100,
+        use_timer: 1
       },
       {
-        type: "markdown",
-        title: devname + " Cook Cycle Steps",
-        content:
-          "{% set entity = '" +
-          cCycle +
-          "'%}" +
-          "{% if states[entity] is not none %}" +
-          "{% for attr in states[entity].attributes %}" +
-          "{% if '_step' in attr %}" +
-          "{{ attr }} === {{ state_attr(entity, attr) }}\n\n" +
-          "{% endif %}" +
-          "{% endfor %}" +
-          "{% endif %}",
+        keepwarm: 0,
+        probe_set_temp: 155,
+        set_temp: 375,
+        smoke: 0,
+        time_set: 1800,
+        use_timer: 0
       },
+      {
+        keepwarm: 0,
+        probe_set_temp: 0,
+        set_temp: 375,
+        smoke: 0,
+        time_set: 900,
+        use_timer: 1
+      }
+    ]
+  },
+  {
+    name: "Smoked Pork Loin",
+    icon: "mdi:pig",
+    steps: [
+      {
+        keepwarm: 0,
+        probe_set_temp: 0,
+        set_temp: 180,
+        smoke: 0,
+        time_set: 14400,
+        use_timer: 0
+      },
+      {
+        keepwarm: 0,
+        probe_set_temp: 0,
+        set_temp: 350,
+        smoke: 0,
+        time_set: 1800,
+        use_timer: 1
+      }]
+  },
+  {
+    name: "Traeger Brisket",
+    icon: "mdi:cow",
+    steps: [
+      {
+        keepwarm: 0,
+        probe_set_temp: 160,
+        set_temp: 225,
+        smoke: 1,
+        time_set: 21600,
+        use_timer: 0
+      },
+      {
+        keepwarm: 0,
+        probe_set_temp: 205,
+        set_temp: 225,
+        smoke: 1,
+        time_set: 21600,
+        use_timer: 0
+      }
+    ]
+  }
+]
+
+function traeger_recp(cCycle, slot, config) {
+  var rtrn = []
+  var recp = config?.["Traeger Cycle Override"] ?? traeger_recipes
+  recp.forEach((item) => {
+    rtrn.push({
+      show_name: true,
+      show_icon: true,
+      name: item.name,
+      icon: item.icon,
+      type: "button",
+      tap_action: {
+        action: "perform-action",
+        perform_action: "traeger.set_traeger_cook",
+        data: {
+          entity_id: cCycle,
+          mode: "Set Slot Recipe",
+          name: item.name,
+          slot: slot,
+          steps: item.steps,
+        },
+      },
+      hold_action: {
+        action: "none",
+      },
+    });
+  });
+  return rtrn
+}
+
+function traeger_markdown(cCycle, devname, slot) {
+  return {
+    type: "markdown",
+    title: devname + " Traeger Cycle",
+    content:
+      "{% set entity = '" +
+      cCycle +
+      "'%}" +
+      "{% if states[entity] is not none %}" +
+      "{% for attr in states[entity].attributes %}" +
+      "{% if '_cycle0" + slot + "' in attr %}" +
+      "<b>{{ attr }}</b><br><small>{{ state_attr(entity, attr) }}</small>\n\n" +
+      "{% endif %}" +
+      "{% endfor %}" +
+      "{% endif %}",
+  }
+}
+
+function traeger_cookcycle(cCycle, devname, slot, config) {
+  return {
+    type: "grid",
+    square: false,
+    columns: 1,
+    cards: [
+      {
+        type: "grid",
+        square: false,
+        columns: 4,
+        cards: [...traeger_tRow(cCycle, slot), ...traeger_recp(cCycle, slot, config)],
+      },
+      traeger_markdown(cCycle, devname, slot)
     ],
   };
 }
@@ -491,7 +610,6 @@ const SCHEMA = [
   {
     type: "grid",
     name: "cards",
-    column_min_width: "220px",
     schema: [
       {
         name: "Climate",
@@ -533,7 +651,32 @@ const SCHEMA = [
         default: false,
         selector: { boolean: {} },
       },
+      {
+        name: "Traeger Cycle",
+        default: true,
+        selector: { boolean: {} },
+      },
     ],
+  },
+  {
+    name: "HA Cycle Override",
+    default: null,
+    selector: { object: {} },
+  },
+  {
+    name: "Traeger Cycle Slot",
+    default: 1,
+    selector: {
+      number: {
+        min: 1,
+        max: 4
+      }
+    },
+  },
+  {
+    name: "Traeger Cycle Override",
+    default: null,
+    selector: { object: {} },
   },
 ];
 
@@ -659,8 +802,8 @@ export class TraegerVStrategy {
       for (let i = 0; i < traegerentities.length; ++i) {
         if (
           traegerentities[i].disabled_by === null &&
-          (traegerentities[i].unique_id.slice(-10) === "stateIndex" ||
-            traegerentities[i].unique_id.slice(-5) === "_time")
+          (traegerentities[i].unique_id.endsWith("stateIndex") ||
+            traegerentities[i].unique_id.endsWith("_time"))
         ) {
           histcards.push({
             entity: traegerentities[i].entity_id,
@@ -681,11 +824,11 @@ export class TraegerVStrategy {
       for (let i = 0; i < traegerentities.length; ++i) {
         if (
           traegerentities[i].disabled_by === null &&
-          (traegerentities[i].unique_id.slice(-8) === "_climate" ||
-            traegerentities[i].unique_id.slice(-9) === "_probe_p0" ||
-            traegerentities[i].unique_id.slice(-8) === "_ambient" ||
-            traegerentities[i].unique_id.slice(-12) === "_grill_state" ||
-            traegerentities[i].unique_id.slice(-14) === "_heating_state")
+          (traegerentities[i].unique_id.endsWith("_climate") ||
+            traegerentities[i].unique_id.endsWith("_probe_p0") ||
+            traegerentities[i].unique_id.endsWith("_ambient") ||
+            traegerentities[i].unique_id.endsWith("_grill_state") ||
+            traegerentities[i].unique_id.endsWith("_heating_state"))
         ) {
           thistcards.push({
             entity: traegerentities[i].entity_id,
@@ -706,7 +849,7 @@ export class TraegerVStrategy {
       for (let i = 0; i < traegerentities.length; ++i) {
         if (
           traegerentities[i].disabled_by === null &&
-          traegerentities[i].unique_id.slice(-17) === "_cook_timer_start"
+          traegerentities[i].unique_id.endsWith("_cook_timer_start")
         ) {
           var sTime = traegerentities[i].entity_id;
         }
@@ -739,14 +882,14 @@ export class TraegerVStrategy {
       for (let i = 0; i < traegerentities.length; ++i) {
         if (
           traegerentities[i].disabled_by === null &&
-          traegerentities[i].unique_id.slice(-11) === "_cook_cycle"
+          traegerentities[i].unique_id.endsWith("_cook_cycle")
         ) {
           var cCycle = traegerentities[i].entity_id;
         }
       }
       // Push cCycle Entity
       if (cCycle != null) {
-        all_cards.push(cooksuggestions(cCycle, tdevices[ii].name));
+        all_cards.push(ha_cookcycle(cCycle, tdevices[ii].name, config));
       }
     }
 
@@ -1049,13 +1192,13 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
         for (let i = 0; i < traegerentities.length; ++i) {
           if (
             traegerentities[i].disabled_by === null &&
-            traegerentities[i].unique_id.slice(-17) === "_cook_timer_start"
+            traegerentities[i].unique_id.endsWith("_cook_timer_start")
           ) {
             var sTime = traegerentities[i].entity_id;
           }
           if (
             traegerentities[i].disabled_by === null &&
-            traegerentities[i].unique_id.slice(-15) === "_cook_timer_end"
+            traegerentities[i].unique_id.endsWith("_cook_timer_end")
           ) {
             var eTime = traegerentities[i].entity_id;
           }
@@ -1090,7 +1233,7 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
         for (let i = 0; i < traegerentities.length; ++i) {
           if (
             traegerentities[i].disabled_by === null &&
-            traegerentities[i].unique_id.slice(-11) === "_cook_cycle"
+            traegerentities[i].unique_id.endsWith("_cook_cycle")
           ) {
             var cCycle = traegerentities[i].entity_id;
           }
@@ -1100,22 +1243,32 @@ async function buildcards(config, tdevices, tentities, dev, prefix) {
           all_cards.push({
             type: "grid",
             square: false,
-            cards: [cooksuggestions(cCycle, tdevices[ii].name)],
+            cards: [ha_cookcycle(cCycle, tdevices[ii].name, config)],
             title: prefixTXT + "HA Cook Cycle",
             columns: 1,
           });
         }
-        //Push Subscription Card
-        all_cards.push({
-          type: "grid",
-          cards: [
-            {
-              type: "custom:traeger-sub-card",
-              grill: tdevices[ii].serial_number,
-            },
-          ],
-          columns: 1,
-        });
+      }
+      if (cards === null || (cards["Traeger Cycle"] ?? true)) {
+        //Pluck cCycle Entity
+        for (let i = 0; i < traegerentities.length; ++i) {
+          if (
+            traegerentities[i].disabled_by === null &&
+            traegerentities[i].unique_id.endsWith("_current_cycle")
+          ) {
+            var tCycle = traegerentities[i].entity_id;
+          }
+        }
+        // Push tCycle Entity
+        if (tCycle != null) {
+          all_cards.push({
+            type: "grid",
+            square: false,
+            cards: [traeger_cookcycle(tCycle, tdevices[ii].name, cards?.["Traeger Cycle Slot"] ?? 1, config)],
+            title: prefixTXT + "Traeger Cycle",
+            columns: 1,
+          });
+        }
       }
     }
   }

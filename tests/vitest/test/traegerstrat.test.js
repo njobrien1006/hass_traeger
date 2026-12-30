@@ -43,6 +43,49 @@ describe('TraegerSStrategy', () => {
 });
 
 describe('TraegerSStrategy', () => {
+  it('Generate a Section Strategy Dev1 with cust recp', async () => {
+    const config = await TraegerSStrategy.generate({
+      type: 'custom:traeger',
+      devices: ['device_id1'],
+      'Traeger Cycle Override': [
+        {
+          name: "BBQ Sweet Pepper",
+          icon: "mdi:chili-mild",
+          steps: [
+            {
+              keepwarm: 0,
+              probe_set_temp: 0,
+              set_temp: 225,
+              smoke: 1,
+              step_num: 1,
+              time_set: 8100,
+              use_timer: 1
+            }
+          ]
+        }
+      ],
+      'HA Cycle Override': [
+        {
+          name: "F.Lasagna",
+          icon: "mdi:pasta",
+          steps: [
+            {
+              set_temp: 225,
+              act_temp_adv: 220,
+            }
+          ]
+        }
+      ]
+    }, mockHass);
+
+    console.log('Generated config cards length: ', config.cards.length);
+    for (let i = 0; i < config.cards.length; ++i) {
+      expect(config.cards[i]).toMatchSnapshot();
+    }
+  });
+});
+
+describe('TraegerSStrategy', () => {
   it('Generate a Section Strategy Dev2', async () => {
     const config = await TraegerSStrategy.generate({
         type: 'custom:traeger',
