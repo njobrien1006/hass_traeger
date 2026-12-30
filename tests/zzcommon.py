@@ -132,10 +132,20 @@ class CallbackAPI:
             mqtt_msg_change["status"]["smoke"] = 0
         elif cmdsplit[0] == "31" and len(cmdsplit) == 2:
             mqtt_msg_change["status"]["system_status"] = 7
+            mqtt_msg_change["status"]["current_cycle"] = int(cmdsplit[1])
+            mqtt_msg_change["status"]["current_step"] = 1
         elif cmdsplit[0] == "32" and len(cmdsplit) == 2:
             #32,{slot}{numsteps}{units?}[steps 14 char]{Name}
             #    {temp:3}{smoke:1}{keepwarm:1}{usetimer:1}{timeset:5}{probetemp:3}
             steps = []
+            if not mqtt_msg_change["custom_cook"]["cook_cycles"]:
+                mqtt_msg_change["custom_cook"]["cook_cycles"] = [
+                    {"slot_num": 0, "populated": 0},
+                    {"slot_num": 1, "populated": 0},
+                    {"slot_num": 2, "populated": 0},
+                    {"slot_num": 3, "populated": 0},
+                    {"slot_num": 4, "populated": 0},
+                ]
             for i in range(3, int(cmdsplit[1][1:2])*14+3, 14):
                 stp = cmdsplit[1][i:i+14]
                 _LOGGER.warning("stepsplit: %s", stp)
@@ -174,6 +184,8 @@ class CallbackAPI:
             mqtt_msg_change["custom_cook"]["cook_cycles"] = custcook
         elif kwargs["json"]["command"] == "34":
             mqtt_msg_change["status"]["system_status"] = 6
+            mqtt_msg_change["status"]["current_cycle"] = 0
+            mqtt_msg_change["status"]["current_step"] = 0
         else:
             return CallbackResult(status=404, payload=None)
         _LOGGER.warning("cmd: %s custcook: %s", cmdsplit[0], mqtt_msg_change["custom_cook"]["cook_cycles"])

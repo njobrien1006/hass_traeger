@@ -235,45 +235,6 @@ async def test_traeger_cookcycle(
     assert entity.state != "unavailable"
     assert entity == snapshot(name="02-ready")
 
-    # Stop Test Cook Cycle
-    await hass.services.async_call(
-        "traeger",
-        "set_traeger_cook",
-        {
-            "entity_id": "sensor.traeger_0123456789ab_current_cycle",
-            "mode": "Stop Recipe",
-        },
-        blocking=True,
-    )
-    await hass.async_block_till_done()
-    await asyncio.sleep(0.1)
-
-    entity = hass.states.get("sensor.traeger_0123456789ab_current_cycle")
-    # Check Enttity
-    assert isinstance(entity, State)
-    assert entity.state != "unavailable"
-    assert entity == snapshot(name="03-stop")
-
-    # Clear Test Cook Cycle
-    await hass.services.async_call(
-        "traeger",
-        "set_traeger_cook",
-        {
-            "entity_id": "sensor.traeger_0123456789ab_current_cycle",
-            "mode": "Clear Slot Recipe",
-            "slot": 1,
-        },
-        blocking=True,
-    )
-    await hass.async_block_till_done()
-    await asyncio.sleep(0.1)
-
-    entity = hass.states.get("sensor.traeger_0123456789ab_current_cycle")
-    # Check Enttity
-    assert isinstance(entity, State)
-    assert entity.state != "unavailable"
-    assert entity == snapshot(name="04-clear")
-
     # Load Traeger Cook Cycle
     await hass.services.async_call(
         "traeger",
@@ -319,7 +280,7 @@ async def test_traeger_cookcycle(
     # Check Enttity
     assert isinstance(entity, State)
     assert entity.state != "unavailable"
-    assert entity == snapshot(name="05-set")
+    assert entity == snapshot(name="03-set")
 
     # Start Test Cook Cycle
     await hass.services.async_call(
@@ -339,7 +300,7 @@ async def test_traeger_cookcycle(
     # Check Enttity
     assert isinstance(entity, State)
     assert entity.state != "unavailable"
-    assert entity == snapshot(name="06-start")
+    assert entity == snapshot(name="04-start")
 
     # Stop Test Cook Cycle
     await hass.services.async_call(
@@ -358,7 +319,7 @@ async def test_traeger_cookcycle(
     # Check Enttity
     assert isinstance(entity, State)
     assert entity.state != "unavailable"
-    assert entity == snapshot(name="07-stop")
+    assert entity == snapshot(name="05-stop")
 
     # Clear Test Cook Cycle
     await hass.services.async_call(
@@ -378,4 +339,4 @@ async def test_traeger_cookcycle(
     # Check Enttity
     assert isinstance(entity, State)
     assert entity.state != "unavailable"
-    assert entity == snapshot(name="08-clear")
+    assert entity == snapshot(name="06-clear")

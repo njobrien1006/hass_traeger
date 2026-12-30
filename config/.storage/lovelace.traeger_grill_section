@@ -11,7 +11,17 @@
             {
               "strategy": {
                 "type": "custom:traeger",
-                "devices": null
+                "devices": null,
+                "cards": {
+                  "Climate": true,
+                  "HA Cook Cycle": true,
+                  "Timer": true,
+                  "Climate History": true,
+                  "Commands / Sensors": true,
+                  "Diag Sensors": true,
+                  "MQTT History": true,
+                  "Hist Full Width": false
+                }
               },
               "column_span": 4
             }

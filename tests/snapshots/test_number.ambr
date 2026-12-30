@@ -1021,11 +1021,9 @@
     }),
     StateSnapshot({
       'attributes': ReadOnlyDict({
-        'attribution': '',
         <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
         <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Cook Timer Start",
         <EntityStateAttribute.ICON: 'icon'>: 'mdi:timer',
-        'integration': 'traeger',
       }),
       'context': <ANY>,
       'entity_id': 'sensor.traeger_0123456789ab_cook_timer_start',
@@ -1036,11 +1034,9 @@
     }),
     StateSnapshot({
       'attributes': ReadOnlyDict({
-        'attribution': '',
         <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
         <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Cook Timer End",
         <EntityStateAttribute.ICON: 'icon'>: 'mdi:timer',
-        'integration': 'traeger',
       }),
       'context': <ANY>,
       'entity_id': 'sensor.traeger_0123456789ab_cook_timer_end',
@@ -1074,11 +1070,9 @@
     }),
     StateSnapshot({
       'attributes': ReadOnlyDict({
-        'attribution': '',
         <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
         <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Cook Timer Start",
         <EntityStateAttribute.ICON: 'icon'>: 'mdi:timer',
-        'integration': 'traeger',
       }),
       'context': <ANY>,
       'entity_id': 'sensor.traeger_0123456789ab_cook_timer_start',
@@ -1089,11 +1083,9 @@
     }),
     StateSnapshot({
       'attributes': ReadOnlyDict({
-        'attribution': '',
         <EntityStateAttribute.DEVICE_CLASS: 'device_class'>: 'timestamp',
         <EntityStateAttribute.FRIENDLY_NAME: 'friendly_name'>: "Johny's Traeger Cook Timer End",
         <EntityStateAttribute.ICON: 'icon'>: 'mdi:timer',
-        'integration': 'traeger',
       }),
       'context': <ANY>,
       'entity_id': 'sensor.traeger_0123456789ab_cook_timer_end',
